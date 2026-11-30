@@ -1992,6 +1992,234 @@ body.hay-grande #consulta,body.hay-grande .barra,body.hay-grande #panel-video{vi
 .ad-ext-l{font:700 15px var(--sans)}.ad-ext-l.mot{fill:#E8834F}.ad-ext-l.var{fill:#A9BEE8}
 @media (prefers-reduced-motion:reduce){.ad-ext,.ad-ext-barra{animation:none;opacity:1}}
 
+/* ---- Visualizador de ritmo libre (rl-*) ---- */
+.vis-grande.rl{width:min(420px,94%);margin-bottom:34px}
+.rl-pauta{stroke:#4a4c53;stroke-width:1.1}.rl-pauta.tenue{stroke:#393a40}
+.rl-bar{stroke:#6a6b71;stroke-width:1.4}.rl-bar.tenue{stroke:#45464c}
+.rl-cab{fill:var(--tinta)}.rl-cab.hueca{fill:none;stroke:var(--tinta);stroke-width:2}
+.rl-plica,.rl-gancho{stroke:var(--tinta);stroke-width:1.8;fill:none;stroke-linecap:round}
+.rl-viga{stroke:var(--tinta);stroke-width:4.5;stroke-linecap:round}
+.rl-n{opacity:0;animation:rlEntra .4s ease forwards;animation-delay:calc(.2s + var(--k)*.16s)}
+.rl-n.fijo{opacity:1;animation:none}
+.rl-n.canta .rl-cab{fill:var(--naranja)}.rl-n.canta .rl-cab.hueca{fill:none;stroke:var(--naranja)}.rl-n.canta .rl-plica,.rl-n.canta .rl-gancho{stroke:var(--naranja)}.rl-viga.canta{stroke:var(--naranja)}
+.rl-n.azul .rl-cab{fill:#7F9FDB}.rl-n.azul .rl-cab.hueca{fill:none;stroke:#7F9FDB}.rl-n.azul .rl-plica{stroke:#7F9FDB}
+.rl-n.gris .rl-cab{fill:#77787d}.rl-n.gris .rl-cab.hueca{fill:none;stroke:#77787d}.rl-n.gris .rl-plica,.rl-n.gris .rl-gancho{stroke:#77787d}.rl-viga.gris{stroke:#77787d}
+.rl-sil{fill:none;stroke:#9DA2AC;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rl-sil-b{fill:#9DA2AC}.rl-sil-b.grande{fill:var(--naranja)}
+.rl-cifra{font:700 15px var(--display);fill:var(--azul-txt);text-anchor:middle}.rl-cifra.gris{fill:#9DA2AC}
+.rl-etq{font:600 12px var(--sans);fill:var(--gris);letter-spacing:.04em}.rl-etq.azul{fill:var(--azul-txt)}.rl-etq.naranja{fill:var(--naranja)}.rl-etq.gris{fill:#77787d}
+.rl-mini{font:600 10.5px var(--sans);fill:var(--gris);text-anchor:middle}
+.rl-num{font:700 12px var(--sans);fill:var(--gris);text-anchor:middle}
+@keyframes rlEntra{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+@keyframes rlDibuja{to{stroke-dashoffset:0}}
+@keyframes rlAparece{to{opacity:1}}
+
+/* 1 · fijo → libre */
+.rl-grilla{stroke:#5D7BB6;stroke-width:1;stroke-dasharray:3 4;opacity:.55;animation:rlApaga .8s 1.3s ease forwards}
+@keyframes rlApaga{to{opacity:0}}
+.rl-vuela .rl-cab{fill:#77787d;animation:rlNaranja .6s ease forwards;animation-delay:calc(1.3s + var(--k)*.12s)}
+.rl-vuela{animation:rlVuela .9s cubic-bezier(.3,1.4,.5,1) forwards;animation-delay:calc(1.3s + var(--k)*.12s)}
+.rl-vuela.se-va{animation:rlSeVa .6s 1.5s ease forwards}
+@keyframes rlVuela{to{transform:translate(var(--dx),var(--dy))}}
+@keyframes rlSeVa{to{opacity:0;transform:scale(.4)}}
+@keyframes rlNaranja{to{fill:var(--naranja)}}
+.rl-curva-libre{fill:none;stroke:var(--naranja);stroke-width:7;stroke-linecap:round;opacity:.22;stroke-dasharray:420;stroke-dashoffset:420;animation:rlDibuja 1.4s 2.5s ease forwards}
+.rl-fijo-t{animation:rlApaga .4s 1.3s forwards}.rl-libre-t{fill:var(--naranja);opacity:0;animation:rlAparece .4s 1.5s forwards}
+
+/* 2 · mismos compases, misma posición */
+.rl-compas rect{fill:#22304A;stroke:#3A4F7A;stroke-width:1.6;animation:rlCompasOn 4.8s infinite;animation-delay:calc(var(--k)*1.2s)}
+@keyframes rlCompasOn{0%,24%{fill:#3A4F7A;stroke:var(--azul)}25%,100%{fill:#22304A;stroke:#3A4F7A}}
+.rl-diapason{fill:#1d1f24;stroke:#3a3b41}
+.rl-traste{stroke:#6a6b71;stroke-width:1.6}
+.rl-cuerda{stroke:#9DA2AC;opacity:.75}.rl-cuerda.tenue{stroke:#5a5b61;stroke-width:1.2}
+.rl-pos{fill:rgba(232,131,79,.08);stroke:var(--naranja);stroke-width:2;stroke-dasharray:6 5}
+.rl-acorde circle{fill:var(--naranja);stroke:#16181d;stroke-width:1.5}
+.rl-acorde{opacity:0;animation:rlAcorde 4.8s infinite;animation-delay:calc(var(--k)*1.2s)}
+@keyframes rlAcorde{0%{opacity:0}4%,22%{opacity:1}26%,100%{opacity:0}}
+
+/* 3 · cambiar el chip */
+.rl-lado{font:700 16px var(--display);text-anchor:middle}
+.rl-lado.izq{fill:var(--azul-txt);animation:rlLadoOff .3s 1.4s forwards}.rl-lado.der{fill:#5a5b61;animation:rlLadoOn .3s 1.5s forwards}
+@keyframes rlLadoOff{to{fill:#5a5b61}}@keyframes rlLadoOn{to{fill:var(--naranja)}}
+.rl-track{fill:#22304A;stroke:var(--azul);stroke-width:2;animation:rlTrack .4s 1.3s forwards}
+@keyframes rlTrack{to{fill:rgba(232,131,79,.25);stroke:var(--naranja)}}
+.rl-knob circle{fill:var(--tinta)}
+.rl-knob{animation:rlKnob .55s 1.2s cubic-bezier(.4,1.6,.5,1) forwards}
+@keyframes rlKnob{to{transform:translateX(40px)}}
+.rl-chispa{stroke:var(--naranja);stroke-width:5;stroke-linecap:round;opacity:0;animation:rlChispa .7s ease forwards;animation-delay:calc(1.55s + var(--k)*.06s)}
+@keyframes rlChispa{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+
+/* 4 · la pregunta de antes */
+.rl-caja-gris rect{fill:#24262c;stroke:#4a4c53;stroke-width:1.6}
+.rl-enlace{fill:none;stroke:#7F9FDB;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:60;stroke-dashoffset:60;animation:rlDibuja .6s ease forwards;animation-delay:calc(.5s + var(--k)*1s)}
+.rl-tic{fill:none;stroke:#7F9FDB;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:rlDibuja .3s ease forwards;animation-delay:calc(1.1s + var(--k)*1s)}
+.rl-pregunta-chica{font:600 14px var(--sans);fill:#9DA2AC;text-anchor:middle;opacity:0;animation:rlAparece .4s 2.6s forwards}
+
+/* 5 · cauce musical */
+.rl-orilla{fill:none;stroke:var(--azul);stroke-width:2.4;stroke-linecap:round;opacity:.8}
+.rl-agua{fill:none;stroke:var(--azul);stroke-width:22;opacity:.13;stroke-linecap:round}
+.rl-suelta{fill:var(--naranja);animation:rlAlCauce 1.2s ease-in forwards;animation-delay:calc(.3s + var(--k)*.18s)}
+@keyframes rlAlCauce{80%{opacity:1}to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.rl-viaja{fill:var(--naranja)}
+
+/* 6 · música dentro de las limitaciones */
+.rl-marco{fill:rgba(93,123,182,.08);stroke:var(--azul);stroke-width:2.2;stroke-dasharray:7 5}
+.rl-marco-t{font:600 11.5px var(--sans);fill:var(--azul-txt)}
+.rl-melo{fill:none;stroke:var(--naranja);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;animation:rlDibuja 2.6s .3s ease-in-out forwards}
+.rl-melo-n{fill:var(--naranja);opacity:0;animation:rlPopIn .35s ease forwards;animation-delay:calc(.35s + var(--k)*.46s);transform-box:fill-box;transform-origin:center}
+@keyframes rlPopIn{0%{opacity:0;transform:scale(.2)}70%{opacity:1;transform:scale(1.35)}100%{opacity:1;transform:scale(1)}}
+
+/* 7 · cantar mientras tocamos */
+.rl-perfil{fill:none;stroke:var(--tinta);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.rl-onda-voz{fill:none;stroke:var(--azul-txt);stroke-width:2.6;stroke-linecap:round;animation:rlOnda 1.6s ease-in-out infinite;animation-delay:calc(var(--k)*.22s)}
+@keyframes rlOnda{0%,100%{opacity:.2}40%{opacity:1}}
+.rl-guit-cuerpo{fill:#3A4F7A;stroke:var(--azul);stroke-width:2}
+.rl-guit-boca{fill:#16213A}
+.rl-guit-mango{stroke:#C9A27A;stroke-width:7;stroke-linecap:round}
+.rl-guit-cuerdas line{stroke:var(--tinta);stroke-width:.8;opacity:.75}
+.rl-guit{animation:rlTiembla .35s ease-in-out infinite alternate;transform-origin:236px 64px}
+@keyframes rlTiembla{to{transform:rotate(1.2deg)}}
+.rl-une{fill:none;stroke:var(--naranja);stroke-width:2.4;stroke-dasharray:4 6;stroke-linecap:round;animation:rlCorre 1s linear infinite}
+@keyframes rlCorre{to{stroke-dashoffset:-20}}
+.rl-notita ellipse{fill:var(--naranja)}.rl-notita line{stroke:var(--naranja);stroke-width:1.8}
+.rl-notita{animation:rlFlota 2.4s ease-in-out infinite;animation-delay:calc(var(--k)*.4s)}
+@keyframes rlFlota{0%,100%{transform:translateY(2px)}50%{transform:translateY(-4px)}}
+
+/* 8 · melodía cantable */
+.rl-voz-linea{fill:none;stroke:var(--azul-txt);stroke-width:3;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:rlDibuja 2.6s .4s linear forwards}
+.rl-voz-linea.fija{stroke:var(--azul-txt);animation-duration:2s}
+.rl-cabezal{fill:var(--naranja);opacity:.7;animation:rlBarre 2.6s .4s linear forwards}
+@keyframes rlBarre{to{transform:translateX(286px);opacity:0}}
+
+/* 9 · no lo pases por alto */
+.rl-sendero{stroke:#4a4c53;stroke-width:3;stroke-linecap:round}
+.rl-paso{fill:#4a4c53}
+.rl-hito circle{fill:rgba(232,131,79,.2);stroke:var(--naranja);stroke-width:2.6;animation:rlLatido 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.rl-hito text{font:700 18px var(--sans);fill:var(--naranja);text-anchor:middle}
+@keyframes rlLatido{50%{transform:scale(1.12)}}
+.rl-hito-t{font:700 13px var(--sans);fill:var(--naranja);text-anchor:middle}
+.rl-esquiva{fill:none;stroke:#77787d;stroke-width:2.4;stroke-dasharray:5 6;stroke-linecap:round}
+.rl-tacha path{stroke:#E2643A;stroke-width:4;stroke-linecap:round;stroke-dasharray:40;stroke-dashoffset:40;animation:rlDibuja .35s .9s ease forwards}
+.rl-va{fill:var(--azul-txt)}
+
+/* 10 · aunque… */
+.rl-tag rect{fill:#24262c;stroke:#5a5b61;stroke-width:1.4}
+.rl-tag text{font:600 13px var(--sans);fill:#9DA2AC;text-anchor:middle}
+.rl-tag{opacity:0;animation:rlEntra .4s ease forwards;animation-delay:calc(.2s + var(--k)*.9s)}
+.rl-voz-imperf{fill:none;stroke:var(--naranja);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:520;stroke-dashoffset:520;animation:rlDibuja 1.6s 2.6s ease forwards}
+.rl-igual{font:700 13px var(--sans);fill:var(--naranja);text-anchor:end;opacity:0;animation:rlAparece .4s 3.8s forwards}
+
+/* 11 · no importa si es igual */
+.rl-sincro{stroke:#5a5b61;stroke-width:1.2;stroke-dasharray:3 4;opacity:0;animation:rlAparece .3s ease forwards;animation-delay:calc(.3s + var(--k)*.28s)}
+.rl-pt-voz{fill:var(--azul-txt);opacity:0;animation:rlAparece .25s ease forwards;animation-delay:calc(.3s + var(--k)*.28s)}
+.rl-pt-gui{fill:var(--naranja);opacity:0;animation:rlAparece .25s ease forwards;animation-delay:calc(.3s + var(--k)*.28s)}
+
+/* 12 · tu idea de melodía */
+.rl-nube path{fill:#22304A;stroke:var(--azul);stroke-width:2}
+.rl-burbu{fill:#22304A;stroke:var(--azul);stroke-width:1.6}
+.rl-idea-melo{fill:none;stroke:var(--naranja);stroke-width:3;stroke-linecap:round;stroke-dasharray:80;stroke-dashoffset:80;animation:rlDibuja .9s .3s ease forwards}
+.rl-baja-melo{fill:none;stroke:var(--naranja);stroke-width:3;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:240;animation:rlDibuja 1.6s 1.2s ease forwards}
+.rl-dedo-pt{fill:#77787d;animation:rlApagaGris .6s ease forwards;animation-delay:calc(1.6s + var(--k)*.12s)}
+@keyframes rlApagaGris{to{opacity:.18}}
+
+/* 13 · todos cantan mientras tocan */
+.rl-ins{fill:#22304A;stroke:var(--azul);stroke-width:2}
+.rl-tecla{stroke:var(--azul);stroke-width:1.2}
+.rl-negra{fill:#16213A}
+.rl-canta{fill:none;stroke:var(--naranja);stroke-width:2.8;stroke-linecap:round;animation:rlCantaOnda 1.4s ease-in-out infinite;animation-delay:calc(var(--k)*.3s)}
+@keyframes rlCantaOnda{0%,100%{opacity:.25;transform:translateY(3px)}50%{opacity:1;transform:translateY(-3px)}}
+.rl-musico{opacity:0;animation:rlEntra .4s ease forwards;animation-delay:calc(.2s + var(--k)*.45s)}
+
+/* 14 · sonidos y gruñidos */
+.rl-garabato{fill:none;stroke:var(--azul-txt);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:460;stroke-dashoffset:460;animation:rlDibuja 1.8s .2s ease forwards}
+.rl-sonido{font:italic 700 17px var(--display);fill:var(--naranja);text-anchor:middle;opacity:0;animation:rlSube 2.8s ease-out infinite;animation-delay:calc(.6s + var(--k)*.55s)}
+@keyframes rlSube{0%{opacity:0;transform:translateY(12px)}20%,60%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+
+/* 15 · de las entrañas */
+.rl-cuerpo{fill:#22304A;stroke:var(--azul);stroke-width:2.2;stroke-linejoin:round}
+.rl-nucleo{fill:var(--naranja)}
+.rl-nucleo-onda{fill:none;stroke:var(--naranja);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:rlExpande 1.6s ease-out infinite}
+@keyframes rlExpande{from{transform:scale(1);opacity:1}to{transform:scale(3.2);opacity:0}}
+.rl-sube{fill:none;stroke:var(--naranja);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:360;stroke-dashoffset:360;animation:rlDibuja 2s .5s ease forwards}
+.rl-mano path{fill:none;stroke:#5a5b61;stroke-width:2.4;stroke-linecap:round}
+.rl-tacha-fina{stroke:#5a5b61;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:60;stroke-dashoffset:60;animation:rlDibuja .4s 2.2s ease forwards}
+
+/* 16 · de menos a más */
+.rl-crece{opacity:0;animation:rlAparece .5s ease forwards;animation-delay:calc(.3s + var(--k)*.85s)}
+.rl-crece .rl-n{opacity:1;animation:none}
+.rl-regu{fill:rgba(232,131,79,.18);stroke:var(--naranja);stroke-width:1.6;stroke-linejoin:round;transform-origin:14px 104px;transform:scaleX(0);animation:rlRegu 3.2s .3s ease forwards}
+@keyframes rlRegu{to{transform:scaleX(1)}}
+
+/* 17 · de blancas a corcheas, no */
+.rl-denso{opacity:.85}
+.rl-brinco{fill:none;stroke:#9DA2AC;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:140;stroke-dashoffset:140;animation:rlDibuja .7s .8s ease forwards}
+.rl-salto-tacha{}
+
+/* 18 · de 0 a 6 notas */
+.rl-var{opacity:0;animation:rlVar 8.4s infinite;animation-delay:calc(var(--k)*1.2s)}
+@keyframes rlVar{0%{opacity:0}2%,13%{opacity:1}15%,100%{opacity:0}}
+.rl-riel{stroke:#3a3b41;stroke-width:6;stroke-linecap:round}
+.rl-riel-on{fill:var(--azul);transform-origin:40px 96px;animation:rlRielOn 8.4s steps(1) infinite}
+@keyframes rlRielOn{0%{transform:scaleX(0)}14.28%{transform:scaleX(.1667)}28.57%{transform:scaleX(.3333)}42.85%{transform:scaleX(.5)}57.14%{transform:scaleX(.6667)}71.42%{transform:scaleX(.8333)}85.71%{transform:scaleX(1)}}
+.rl-cursor-r circle{fill:var(--naranja);stroke:#16181d;stroke-width:2}
+.rl-cursor-r{animation:rlCursorR 8.4s infinite}
+@keyframes rlCursorR{0%,12%{transform:translateX(0)}14.28%,26.5%{transform:translateX(40px)}28.57%,40.8%{transform:translateX(80px)}42.85%,55%{transform:translateX(120px)}57.14%,69.4%{transform:translateX(160px)}71.42%,83.6%{transform:translateX(200px)}85.71%,98%{transform:translateX(240px)}100%{transform:translateX(0)}}
+
+/* 19 · variedad */
+.rl-col-b{fill:#3A4F7A;stroke:var(--azul);stroke-width:1.6;transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:rlColSube .5s ease forwards;animation-delay:calc(.2s + var(--k)*.22s)}
+@keyframes rlColSube{to{transform:scaleY(1)}}
+.rl-ondula{fill:none;stroke:var(--naranja);stroke-width:3;stroke-linecap:round;stroke-dasharray:340;stroke-dashoffset:340;animation:rlDibuja 1.4s 1.5s ease forwards}
+
+/* 20 · un montón de opciones */
+.rl-raiz rect{fill:var(--azul-osc);stroke:var(--azul);stroke-width:2}
+.rl-raiz text{font:700 13.5px var(--sans);fill:#fff;text-anchor:middle}
+.rl-rama{fill:none;stroke:var(--naranja);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:130;stroke-dashoffset:130;animation:rlDibuja .5s ease forwards;animation-delay:calc(.3s + var(--k)*.3s)}
+.rl-hoja circle{fill:var(--naranja)}
+.rl-hoja text{font:600 13px var(--sans);fill:var(--tinta)}
+.rl-hoja{opacity:0;animation:rlAparece .3s ease forwards;animation-delay:calc(.7s + var(--k)*.3s)}
+
+/* 21 · la misma nota para varios acordes */
+.rl-banda{fill:rgba(232,131,79,.16);transform-origin:40px 0;transform:scaleX(0);animation:rlRegu 1s 1s ease forwards}
+.rl-grado{font:700 14px var(--sans);fill:var(--azul-txt);text-anchor:middle;opacity:0;animation:rlAparece .4s 1.6s forwards}
+
+/* 22 · dejarla sonando */
+.rl-ligadura{fill:none;stroke:var(--naranja);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:80;stroke-dashoffset:80;animation:rlDibuja .6s 1.1s ease forwards}
+.rl-resuena{fill:none;stroke:var(--naranja);stroke-width:2.2;stroke-linecap:round;opacity:0;animation:rlOnda 1.6s ease-in-out infinite;animation-delay:calc(1.7s + var(--k)*.25s)}
+
+/* 23 · repetir un patrón */
+.rl-llave-a path{fill:none;stroke:var(--azul-txt);stroke-width:2;stroke-linecap:round}
+.rl-llave-a text{font:700 12px var(--sans);fill:var(--azul-txt);text-anchor:middle}
+.rl-llave-a{opacity:0;animation:rlAparece .4s .9s forwards}.rl-llave-a.b{animation-delay:1.8s}
+.rl-llave-a.b path{stroke:var(--naranja)}.rl-llave-a.b text{fill:var(--naranja)}
+
+/* 24 · hacer silencio */
+.rl-aura{fill:rgba(232,131,79,.1);stroke:var(--naranja);stroke-width:1.6;stroke-dasharray:4 5;animation:rlRespira 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes rlRespira{50%{transform:scale(1.06);opacity:.6}}
+
+/* 25 · todo lo que venís acumulando */
+.rl-capa rect{stroke-width:2}
+.rl-capa text{font:700 13.5px var(--sans);text-anchor:middle}
+.rl-capa.azul rect{fill:#22304A;stroke:var(--azul)}.rl-capa.azul text{fill:var(--azul-txt)}
+.rl-capa.azul2 rect{fill:#3A4F7A;stroke:#7F9FDB}.rl-capa.azul2 text{fill:#fff}
+.rl-capa.naranja rect{fill:rgba(232,131,79,.22);stroke:var(--naranja)}.rl-capa.naranja text{fill:var(--naranja)}
+.rl-capa{opacity:0;animation:rlCae .55s cubic-bezier(.3,1.5,.5,1) forwards;animation-delay:calc(.3s + var(--k)*.8s)}
+@keyframes rlCae{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
+
+/* 26 · volver a ver el video */
+.rl-pantalla{fill:#1d1f24;stroke:var(--azul);stroke-width:2.2}
+.rl-play circle{fill:var(--naranja)}.rl-play path{fill:#16181d}
+.rl-play{transform-box:fill-box;transform-origin:center;animation:rlLatido 1.4s ease-in-out infinite}
+.rl-prog-f{fill:#3a3b41}
+.rl-prog{fill:var(--azul);transform-origin:84px 0;transform:scaleX(0);animation:rlRegu 3s .4s linear infinite}
+.rl-otra-vez{fill:none;stroke:var(--azul-txt);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:center;animation:rlGira 3s linear infinite}
+@keyframes rlGira{to{transform:rotate(-360deg)}}
+
+/* 27 · que te vaya muy bien */
+.rl-final{fill:none;stroke:var(--azul);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:360;stroke-dashoffset:360;animation:rlDibuja 1.4s .2s ease forwards}
+.rl-pop ellipse{fill:var(--naranja)}.rl-pop line{stroke:var(--naranja);stroke-width:2}
+.rl-pop{opacity:0;animation:rlPopIn .4s ease forwards;animation-delay:calc(.25s + var(--k)*.38s)}
+@media (prefers-reduced-motion:reduce){.vis-grande.rl *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}}
+
 .como{font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .como-listo,.como-casi{background:var(--azul-claro);color:var(--azul-txt)}
 .como-cuesta{background:var(--oxido-claro);color:var(--oxido-txt)}
@@ -2428,6 +2656,40 @@ const PROGRESO_BASE = [
    unidades: lo que se ve; tandas: cada tanda de práctica (sel = índices desde 0).
    traba: unidad que se marca en rojo; arregla: unidad que pasa a verde. no: la forma que no sirve. */
 const STOPS = {
+  ritmoLibre: {
+    tipo: 'texto', titulo: 'Cómo encarar el ritmo libre', audio: 'audio/ritmo-libre/', velocidad: 1.1,
+    sub: 'Qué cambia en esta etapa, y por qué conviene cantar mientras tocás.',
+    unidades: [],
+    tandas: [
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-libre', t: 'Ahora vas a tocar con **ritmo y dirección melódica libres**,' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-mismos', t: 'sobre los mismos compases que venís trabajando,\ncon **las mismas posiciones**.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-chip', t: 'Para aprovechar esta etapa\nhay que **cambiar el chip**.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-antes', t: 'Hasta acá la pregunta era:\n¿puedo enlazar estos acordes de tal o cual manera?' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-cauce', t: 'Ahora pasa a ser: ¿cómo hago para que estas notas\ny estos enlaces tengan un **cauce musical**?' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-limites', t: 'O sea, ¿cómo puedo **hacer música**\ndentro de estas limitaciones?' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-cantar', t: 'Para eso es fundamental lo siguiente:\n**cantar mientras tocamos**.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-cantable', t: 'Tratá de tocar una melodía que se pueda cantar\ny **cantala de verdad** mientras la tocás.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-noalto', t: 'Sé que puede sonar complicado o engorroso,\npero te recomiendo que **no pases esto por alto**.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-aunque', t: 'Aunque te cueste, aunque sea nuevo para vos,\naunque sientas que no cantás muy bien.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-dos', t: 'No importa si lo que cantás\nes igual a lo que tocás en la guitarra o no.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-idea', t: 'El impulso de cantar hace que lo que tocás\nesté mucho más atado a **tu idea de lo que es una melodía**,\nen vez de a lo visual o mecánico de los dedos.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-musicos', t: 'Keith Jarrett, Kurt Rosenwinkel, Oscar Peterson,\nPeter Bernstein y muchísimos más:\n**todos cantan mientras tocan**.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-grunido', t: 'A veces ni siquiera son notas:\nson sonidos con la voz, o gruñidos.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-entranas', t: 'Pero eso los ayuda a tocar mucho más melódico,\nporque sale **de las entrañas** y no de los dedos.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-menos', t: 'Otra cosa que ayuda muchísimo: **ir de menos a más**.\nEmpezar tocando muy poco.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-salto', t: 'Si venís tocando blancas y lo controlás bien,\nno tiene mucho sentido saltar a corcheas\ncon esas mismas notas.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-rango', t: 'Podés tocar desde **0 notas por compás** hasta unas **6**,\ncon todas las opciones que hay en el medio.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-variedad', t: 'Moverte en ese rango\nes lo que te da **variedad**.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-opciones', t: 'Y el ritmo libre te abre **un montón de opciones**.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-misma', t: 'Por ejemplo, usar **una misma nota para varios acordes**,' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-liga', t: 'tocar una nota y **dejarla sonando** en el compás siguiente,' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-patron', t: '**repetir un patrón rítmico** entre un compás y otro,' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-silencio', t: 'o **hacer silencio**: no tocar.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-capas', t: 'Y además, todo lo que venís acumulando:\nla **dirección melódica libre** y lo que aprendiste con la **fija**.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-video', t: 'No dejes de volver a ver **el ejemplo del video**\nantes de probarlo.' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rl-chau', t: '**¡Que te vaya muy bien!**' },
+    ],
+  },
   compases: {
     tipo: 'cifrado', titulo: 'Cómo sumar compases sin perder profundidad ni control', velocidad: 1, audio: 'audio/compases/', audioNo: 'audio/compases-no/', empiezaNo: true,
     sub: 'Los primeros 16 compases de un standard. Cada tanda es un rato de práctica.',
@@ -2887,7 +3149,8 @@ const PROGRAMA = {
       progreso: [ { id: 'musica', label: 'Logro tocar con las notas correspondientes y hacer música', nivel: 'listo' }, { id: 'oido', label: 'Me guío por el oído y pierdo las notas que entrené en las ejercitaciones pasadas', nivel: 'casi', muestra: ['muchas', 'porque'] } ],
       titulo: 'Ritmo libre',
       adorno: 'paloma',
-      detalle: 'Mismas notas, mismos lugares, pero **sin ritmo ni dirección fijos**.\nUsá el oído: dejá espacios, repetí notas, buscá formas de tejer los cambios.\n# Cantá lo que tocás, aunque no afines\nEl impulso de cantar te conecta con el oído y no con el automatismo de los dedos.',
+      stop: 'ritmoLibre',
+      detalle: 'Mismos compases, mismas posiciones, pero ahora con **ritmo y dirección melódica libres**.\nMirá primero la animación y después **el ejemplo del video**.\n# Cantá mientras tocás, aunque no cantes bien',
       recursos: [{ t: 'Video: ver ejemplo con ritmo libre', url: VIDEO_ENLACES + '&t=1691s' }, { t: 'Doc: Enlaces de Arpegios', url: DOC_M1, sec: ['h.1u2xjx9x7ij7', 'Paso 4 · Soltar el ritmo'] }],
       problemas: [
         { id: 'muchas', q: 'Toco muchas más notas que antes, casi toda la posición',
@@ -4403,7 +4666,254 @@ function imgsVis(t) {
   });
   return `<span class="vis-img ${loop ? 'vi-loop' : 'vi-una'} ${t.imgTenue ? 'vi-tenue' : ''}" style="--n:${fs.length}">${frames.join('')}</span>`;
 }
+/* ---- Dibujos del visualizador de ritmo libre (Módulo 1, paso «Ritmo libre») ----
+   Cada uno devuelve { h, s }: alto del viewBox (ancho 320) y el contenido. Pentagrama de 10 px entre líneas, y = línea de abajo,
+   altura de nota en pasos de 5 px (0 = Mi4 en la 1ª línea, 6 = Re5 en la 4ª). Clases rl-* en alumno.css. */
+const rlPauta = (x0, x1, y, cls = '') => [0, 1, 2, 3, 4].map(k => `<line class="rl-pauta ${cls}" x1="${x0}" y1="${y - k * 10}" x2="${x1}" y2="${y - k * 10}"/>`).join('');
+const rlBarra = (x, y, cls = '') => `<line class="rl-bar ${cls}" x1="${x}" y1="${y - 40}" x2="${x}" y2="${y}"/>`;
+// figuras: w redonda, h blanca, q negra, e corchea (dos e seguidas van barradas), rw/rh/rq silencios. a: altura
+function rlNotas(figs, x0, w, y, cls = '', k0 = 0) {
+  const peso = { w: 4, h: 2, q: 1, e: .5, rw: 4, rh: 2, rq: 1 }, tot = figs.reduce((s, f) => s + peso[f.d], 0), u = (w - 14) / tot;
+  let t = 0, o = '', k = k0; const pos = [], pares = new Set();
+  for (let i = 0; i < figs.length; i++) if (figs[i].d === 'e' && figs[i + 1] && figs[i + 1].d === 'e') { pares.add(i); i++; }
+  figs.forEach((f, i) => {
+    const x = x0 + 9 + t * u + (f.d === 'w' || f.d === 'rw' ? (w - 18) / 2 - 2 : 0), yh = y - (f.a ?? 4) * 5; t += peso[f.d];
+    if (f.d[0] === 'r') {
+      const ym = y - 20;
+      o += f.d === 'rw' ? `<rect class="rl-sil-b ${f.c || ''}" x="${x - 6}" y="${ym - 10}" width="12" height="5"/>` : f.d === 'rh' ? `<rect class="rl-sil-b ${f.c || ''}" x="${x - 6}" y="${ym - 5}" width="12" height="5"/>`
+        : `<path class="rl-sil ${f.c || ''}" d="M${x - 2} ${ym - 13} l5 6 l-5 5 l5 7 q-6 -2 -3 4"/>`;
+      pos.push(null); return;
+    }
+    const hueca = f.d === 'w' || f.d === 'h', c = f.c || cls;
+    let g = `<g class="rl-n ${c}" style="--k:${k++}"><ellipse class="rl-cab ${hueca ? 'hueca' : ''}" cx="${x}" cy="${yh}" rx="5.6" ry="4" transform="rotate(-22 ${x} ${yh})"/>`;
+    if (f.d !== 'w') g += `<line class="rl-plica" x1="${x + 5}" y1="${yh - 1}" x2="${x + 5}" y2="${yh - 28}"/>`;
+    if (f.d === 'e' && !pares.has(i) && !pares.has(i - 1)) g += `<path class="rl-gancho" d="M${x + 5} ${yh - 28} q9 6 6 16"/>`;
+    o += g + '</g>'; pos.push({ x, yh, f });
+  });
+  pares.forEach(i => { const p = pos[i], q = pos[i + 1]; o += `<line class="rl-viga ${figs[i].c || cls}" x1="${p.x + 5}" y1="${p.yh - 28}" x2="${q.x + 5}" y2="${q.yh - 28}"/>`; });
+  return { o, pos };
+}
+const rlCifra = (x, y, t, cls = '') => `<text class="rl-cifra ${cls}" x="${x}" y="${y}">${t.replace(/b(?=\d|maj|$)/g, '♭').replace('maj7', 'Δ7').replace('-', '–')}</text>`;
+const rlCabeza = (x, y, cls = '') => `<path transform="translate(${2 * x + 24} 0) scale(-1 1)" class="rl-perfil ${cls}" d="M${x} ${y + 44} v-12 q-14 -2 -12 -16 q-8 -2 -2 -10 q-4 -4 -2 -10 q2 -18 22 -20 q24 -2 28 22 q3 16 -8 26 v20"/>`;
+const VIS_RL = {
+  'rl-libre': () => {
+    const y = 92, fijo = [[42, 0], [78, 2], [114, 4], [150, 6], [186, 0], [222, 2], [258, 4], [294, 6]], libre = [[40, 3], [64, 5], [0, 0], [146, 2], [196, 6], [236, 7], [252, 5], [292, 3]];
+    let o = rlPauta(18, 308, y) + rlBarra(168, y) + rlBarra(308, y);
+    [42, 78, 114, 150, 186, 222, 258, 294].forEach((x, k) => { o += `<line class="rl-grilla" x1="${x}" y1="${y - 52}" x2="${x}" y2="${y + 8}"/>`; });
+    o += `<path class="rl-curva-libre" d="M40 ${y - 15} C 52 ${y - 30}, 58 ${y - 28}, 64 ${y - 25} S 120 ${y - 2}, 146 ${y - 10} S 180 ${y - 36}, 196 ${y - 30} S 226 ${y - 42}, 236 ${y - 35} S 248 ${y - 24}, 252 ${y - 25} S 282 ${y - 10}, 292 ${y - 15}"/>`;
+    fijo.forEach(([x, a], k) => {
+      const [x2, a2] = libre[k], fuera = x2 === 0;
+      o += `<g class="rl-vuela ${fuera ? 'se-va' : ''}" style="--k:${k};--dx:${fuera ? 0 : x2 - x}px;--dy:${fuera ? 0 : (a - a2) * 5}px"><ellipse class="rl-cab" cx="${x}" cy="${y - a * 5}" rx="5.6" ry="4" transform="rotate(-22 ${x} ${y - a * 5})"/></g>`;
+    });
+    o += `<text class="rl-etq rl-fijo-t" x="18" y="22">fijo</text><text class="rl-etq rl-libre-t" x="18" y="22">libre</text>`;
+    return { h: 112, s: o };
+  },
+  'rl-mismos': () => {
+    const ac = ['D-7', 'G7', 'Cmaj7', 'Cmaj7'], fx = f => 70 + (f - 4) * 46, sy = s => 70 + (s - 1) * 9;
+    const notas = [
+      [[6, 5], [6, 8], [5, 5], [5, 8], [4, 7], [3, 5], [3, 7], [2, 6], [1, 5], [1, 8]],
+      [[6, 7], [5, 5], [5, 8], [4, 5], [3, 4], [3, 7], [2, 6], [1, 7]],
+      [[6, 7], [6, 8], [5, 7], [4, 5], [3, 4], [3, 5], [2, 5], [2, 8], [1, 7], [1, 8]],
+    ];
+    let o = '';
+    ac.forEach((a, k) => { const x = 22 + k * 72; o += `<g class="rl-compas" style="--k:${k}"><rect x="${x}" y="8" width="66" height="34" rx="6"/>${rlCifra(x + 33, 31, a)}</g>`; });
+    o += `<rect class="rl-diapason" x="56" y="64" width="${46 * 5 + 14}" height="${9 * 5 + 12}" rx="4"/>`;
+    for (let f = 4; f <= 9; f++) o += `<line class="rl-traste" x1="${fx(f) - 23}" y1="66" x2="${fx(f) - 23}" y2="${sy(6) + 4}"/>`;
+    for (let s = 1; s <= 6; s++) o += `<line class="rl-cuerda" x1="56" y1="${sy(s)}" x2="${56 + 46 * 5 + 14}" y2="${sy(s)}" style="stroke-width:${.8 + s * .35}"/>`;
+    o += `<text class="rl-mini" x="${fx(5)}" y="${sy(6) + 18}">V</text><text class="rl-mini" x="${fx(7)}" y="${sy(6) + 18}">VII</text>`;
+    o += `<rect class="rl-pos" x="${fx(4) - 21}" y="62" width="${46 * 5 - 4}" height="${9 * 5 + 16}" rx="8"/>`;
+    [0, 1, 2, 2].forEach((n, k) => { o += `<g class="rl-acorde" style="--k:${k}">${notas[n].map(([s, f]) => `<circle cx="${fx(f)}" cy="${sy(s)}" r="5.2"/>`).join('')}</g>`; });
+    return { h: 140, s: o };
+  },
+  'rl-chip': () => {
+    let o = `<text class="rl-lado izq" x="64" y="62">ejercicio</text><text class="rl-lado der" x="256" y="62">música</text>`;
+    o += `<rect class="rl-track" x="120" y="36" width="80" height="40" rx="20"/><g class="rl-knob"><circle cx="140" cy="56" r="15"/></g>`;
+    [[160, 18], [206, 30], [214, 82], [160, 96], [108, 84]].forEach(([x, y], k) => { o += `<path class="rl-chispa" style="--k:${k}" d="M${x} ${y} l0 0"/>`; });
+    return { h: 112, s: o };
+  },
+  'rl-antes': () => {
+    const ac = ['D-7', 'G7', 'Cmaj7'];
+    let o = '';
+    ac.forEach((a, k) => { const x = 22 + k * 104; o += `<g class="rl-caja-gris"><rect x="${x}" y="46" width="68" height="38" rx="7"/>${rlCifra(x + 34, 71, a, 'gris')}</g>`; });
+    [0, 1].forEach(k => { const x = 90 + k * 104; o += `<path class="rl-enlace" style="--k:${k}" d="M${x} 58 C ${x + 10} 30, ${x + 26} 30, ${x + 36} 58"/><path class="rl-tic" style="--k:${k}" d="M${x + 11} 22 l6 6 l11 -12"/>`; });
+    o += `<text class="rl-pregunta-chica" x="160" y="108">¿puedo?</text>`;
+    return { h: 116, s: o };
+  },
+  'rl-cauce': () => {
+    const rio = 'M14 70 C 60 70, 80 36, 130 40 S 210 86, 250 70 S 290 46, 310 50';
+    let o = `<path class="rl-orilla" d="M14 52 C 60 52, 80 18, 130 22 S 210 68, 250 52 S 290 28, 310 32"/><path class="rl-orilla" d="M14 88 C 60 88, 80 54, 130 58 S 210 104, 250 88 S 290 64, 310 68"/>`;
+    o += `<path class="rl-agua" d="${rio}"/>`;
+    [[30, 20], [52, 98], [24, 104], [70, 12], [46, 8]].forEach(([x, y], k) => { o += `<circle class="rl-suelta" style="--k:${k};--dx:${(14 - x) + 6}px;--dy:${70 - y}px" cx="${x}" cy="${y}" r="4.5"/>`; });
+    for (let k = 0; k < 5; k++) o += `<circle class="rl-viaja" r="4.5"><animateMotion dur="4.5s" begin="${(1.6 + k * .9).toFixed(1)}s" repeatCount="indefinite" path="${rio}"/></circle>`;
+    return { h: 112, s: o };
+  },
+  'rl-limites': () => {
+    let o = `<rect class="rl-marco" x="40" y="14" width="240" height="84" rx="10"/><text class="rl-marco-t" x="52" y="10">mismas notas</text><text class="rl-marco-t" x="268" y="112" text-anchor="end">mismos compases</text>`;
+    const d = 'M52 80 C 70 30, 92 30, 104 56 S 128 92, 150 70 S 170 20, 192 26 S 214 86, 236 74 S 262 30, 270 40';
+    o += `<path class="rl-melo" d="${d}"/>`;
+    [[52, 80], [104, 56], [150, 70], [192, 26], [236, 74], [270, 40]].forEach(([x, y], k) => { o += `<circle class="rl-melo-n" style="--k:${k}" cx="${x}" cy="${y}" r="5"/>`; });
+    return { h: 118, s: o };
+  },
+  'rl-cantar': () => {
+    let o = rlCabeza(34, 20);
+    [0, 1, 2].forEach(k => { o += `<path class="rl-onda-voz" style="--k:${k}" d="M${92 + k * 12} ${54 - k * 8} q${8 + k * 3} ${14 + k * 6} 0 ${28 + k * 14}"/>`; });
+    o += `<g class="rl-guit"><path class="rl-guit-cuerpo" d="M226 92 c-26 0 -34 -14 -26 -26 c4 -6 2 -12 -2 -16 c-8 -10 2 -24 18 -22 c8 1 12 6 18 6 c6 0 10 -5 18 -6 c16 -2 26 12 18 22 c-4 4 -6 10 -2 16 c8 12 0 26 -26 26 z" transform="rotate(-16 236 64)"/><circle class="rl-guit-boca" cx="236" cy="62" r="8"/><line class="rl-guit-mango" x1="248" y1="40" x2="292" y2="-2"/><g class="rl-guit-cuerdas"><line x1="226" y1="74" x2="290" y2="0"/><line x1="230" y1="76" x2="293" y2="3"/><line x1="234" y1="78" x2="296" y2="6"/></g></g>`;
+    o += `<path class="rl-une" d="M118 30 C 150 0, 180 0, 206 26"/>`;
+    [[136, 14], [160, 6], [184, 10]].forEach(([x, y], k) => { o += `<g class="rl-notita" style="--k:${k}"><ellipse cx="${x}" cy="${y + 8}" rx="5" ry="3.6" transform="rotate(-22 ${x} ${y + 8})"/><line x1="${x + 4.5}" y1="${y + 7}" x2="${x + 4.5}" y2="${y - 12}"/></g>`; });
+    return { h: 112, s: o };
+  },
+  'rl-cantable': () => {
+    const y = 94, figs = [{ d: 'q', a: 2 }, { d: 'e', a: 4 }, { d: 'e', a: 5 }, { d: 'h', a: 7 }, { d: 'q', a: 6 }, { d: 'q', a: 4 }, { d: 'h', a: 3 }];
+    const r1 = rlNotas(figs.slice(0, 4), 26, 140, y, 'canta'), r2 = rlNotas(figs.slice(4), 166, 140, y, 'canta', 4);
+    let o = rlPauta(18, 308, y) + rlBarra(166, y) + rlBarra(306, y) + r1.o + r2.o;
+    const pts = r1.pos.concat(r2.pos).filter(Boolean).map(p => [p.x, p.yh - 40]);
+    let d = `M${pts[0][0]} ${pts[0][1]}`; for (let n = 1; n < pts.length; n++) { const [a, b] = [pts[n - 1], pts[n]], m = (b[0] - a[0]) / 2; d += ` C${a[0] + m} ${a[1]} ${b[0] - m} ${b[1]} ${b[0]} ${b[1]}`; }
+    o = `<path class="rl-voz-linea" d="${d}"/>` + o + `<text class="rl-etq azul" x="18" y="14">tu voz</text><rect class="rl-cabezal" x="18" y="${y - 52}" width="3" height="62" rx="1.5"/>`;
+    return { h: 112, s: o };
+  },
+  'rl-noalto': () => {
+    const xs = [30, 92, 160, 228, 290];
+    let o = `<line class="rl-sendero" x1="30" y1="76" x2="290" y2="76"/>`;
+    xs.forEach((x, k) => { o += k === 2 ? `<g class="rl-hito"><circle cx="${x}" cy="76" r="17"/><text x="${x}" y="81">♪</text></g><text class="rl-hito-t" x="${x}" y="110">cantar</text>` : `<circle class="rl-paso" cx="${x}" cy="76" r="6"/>`; });
+    o += `<path class="rl-esquiva" d="M92 66 C 120 12, 200 12, 228 66"/><g class="rl-tacha"><path d="M146 18 l28 22 M174 18 l-28 22"/></g>`;
+    o += `<circle class="rl-va" r="7"><animateMotion dur="3.2s" begin="1.8s" repeatCount="indefinite" path="M30 76 H290"/></circle>`;
+    return { h: 116, s: o };
+  },
+  'rl-aunque': () => {
+    const tags = [['te cuesta', 44], ['es nuevo', 160], ['no canto bien', 276]];
+    let o = tags.map(([t, x], k) => `<g class="rl-tag" style="--k:${k}"><rect x="${x - 50}" y="12" width="100" height="26" rx="13"/><text x="${x}" y="30">${t}</text></g>`).join('');
+    let d = 'M20 82'; for (let k = 0; k < 14; k++) { const x = 20 + (k + 1) * 20, yy = 82 + (k % 2 ? 1 : -1) * (10 + ruido(k, 3) * 12); d += ` Q ${x - 10} ${yy}, ${x} 82`; }
+    o += `<path class="rl-voz-imperf" d="${d}"/><text class="rl-igual" x="300" y="112">igual sirve</text>`;
+    return { h: 116, s: o };
+  },
+  'rl-dos': () => {
+    const xs = [40, 84, 112, 160, 206, 236, 282], voz = [70, 50, 44, 30, 40, 58, 46], gui = [100, 92, 104, 84, 96, 108, 98];
+    let o = `<text class="rl-etq azul" x="8" y="20">voz</text><text class="rl-etq naranja" x="8" y="122">guitarra</text>`;
+    xs.forEach((x, k) => { o += `<line class="rl-sincro" style="--k:${k}" x1="${x}" y1="${voz[k] + 7}" x2="${x}" y2="${gui[k] - 7}"/>`; });
+    let d = `M${xs[0]} ${voz[0]}`; for (let k = 1; k < xs.length; k++) { const m = (xs[k] - xs[k - 1]) / 2; d += ` C${xs[k - 1] + m} ${voz[k - 1]} ${xs[k] - m} ${voz[k]} ${xs[k]} ${voz[k]}`; }
+    o += `<path class="rl-voz-linea fija" d="${d}"/>`;
+    xs.forEach((x, k) => { o += `<circle class="rl-pt-voz" style="--k:${k}" cx="${x}" cy="${voz[k]}" r="5"/><ellipse class="rl-pt-gui" style="--k:${k}" cx="${x}" cy="${gui[k]}" rx="6" ry="4.4" transform="rotate(-22 ${x} ${gui[k]})"/>`; });
+    return { h: 128, s: o };
+  },
+  'rl-idea': () => {
+    let o = rlCabeza(18, 40) + `<g class="rl-nube"><path d="M62 30 q-4 -18 14 -20 q6 -12 22 -6 q14 -8 22 6 q16 0 14 16 q4 14 -12 16 h-46 q-16 -2 -14 -12 z"/></g><path class="rl-idea-melo" d="M70 28 C 80 10, 90 34, 100 20 S 118 14, 126 24"/>`;
+    o += `<circle class="rl-burbu" cx="60" cy="50" r="3"/><circle class="rl-burbu b2" cx="54" cy="58" r="2"/>`;
+    o += `<path class="rl-baja-melo" d="M126 24 C 170 20, 186 70, 214 74 S 260 60, 300 66"/>`;
+    for (let s = 0; s < 4; s++) o += `<line class="rl-cuerda tenue" x1="184" y1="${86 + s * 7}" x2="310" y2="${86 + s * 7}"/>`;
+    [[196, 1], [222, 3], [248, 0], [274, 2], [300, 1]].forEach(([x, s], k) => { o += `<circle class="rl-dedo-pt" style="--k:${k}" cx="${x}" cy="${86 + s * 7}" r="4"/>`; });
+    return { h: 116, s: o };
+  },
+  'rl-musicos': () => {
+    let o = '';
+    const piano = x => { let p = `<rect class="rl-ins" x="${x - 30}" y="64" width="60" height="34" rx="3"/>`; for (let k = 1; k < 6; k++) p += `<line class="rl-tecla" x1="${x - 30 + k * 10}" y1="64" x2="${x - 30 + k * 10}" y2="98"/>`; [1, 2, 4, 5].forEach(k => { p += `<rect class="rl-negra" x="${x - 33 + k * 10}" y="64" width="6" height="20" rx="1"/>`; }); return p; };
+    const guit = x => `<path class="rl-ins" d="M${x} 100 c-16 0 -22 -8 -17 -16 c3 -4 1 -8 -1 -10 c-5 -7 1 -15 11 -14 c4 1 5 3 7 3 c2 0 3 -2 7 -3 c10 -1 16 7 11 14 c-2 2 -4 6 -1 10 c5 8 -1 16 -17 16 z"/><circle class="rl-negra" cx="${x}" cy="80" r="4.5"/><line class="rl-guit-mango" x1="${x}" y1="60" x2="${x}" y2="30"/>`;
+    [[44, piano], [124, guit], [204, piano], [284, guit]].forEach(([x, f], k) => {
+      o += `<g class="rl-musico" style="--k:${k}">${f(x)}<path class="rl-canta" d="M${x - 16} ${k % 2 ? 22 : 46} q8 -12 16 0 t16 0"/></g>`;
+    });
+    return { h: 108, s: o };
+  },
+  'rl-grunido': () => {
+    let d = 'M16 70'; for (let k = 0; k < 28; k++) { const x = 16 + (k + 1) * 10.4, yy = 70 + Math.sin(k * 1.3) * 10 + (ruido(k, 7) - .5) * 26; d += ` L${x.toFixed(1)} ${yy.toFixed(1)}`; }
+    let o = `<path class="rl-garabato" d="${d}"/>`;
+    [['mmh', 54, 40], ['ahh', 150, 30], ['hm', 236, 44], ['ooh', 292, 26]].forEach(([t, x, y], k) => { o += `<text class="rl-sonido" style="--k:${k}" x="${x}" y="${y}">${t}</text>`; });
+    return { h: 108, s: o };
+  },
+  'rl-entranas': () => {
+    let o = `<path class="rl-cuerpo" d="M60 112 v-30 q0 -24 22 -30 q-14 -8 -14 -24 q0 -22 22 -22 q22 0 22 22 q0 16 -14 24 q22 6 22 30 v30"/>`;
+    o += `<circle class="rl-nucleo" cx="90" cy="86" r="9"/><circle class="rl-nucleo-onda" cx="90" cy="86" r="9"/>`;
+    o += `<path class="rl-sube" d="M90 86 C 90 64, 92 50, 104 30 C 140 -2, 170 70, 200 48 S 260 20, 304 40"/>`;
+    return { h: 116, s: o };
+  },
+  'rl-menos': () => {
+    const y = 84, c = [[{ d: 'rw' }], [{ d: 'w', a: 4 }], [{ d: 'h', a: 4 }, { d: 'h', a: 6 }], [{ d: 'q', a: 4 }, { d: 'q', a: 5 }, { d: 'h', a: 7 }]];
+    let o = rlPauta(10, 310, y);
+    c.forEach((f, k) => { const x0 = 10 + k * 75; o += `<g class="rl-crece" style="--k:${k}">${rlNotas(f, x0, 75, y, k ? 'canta' : '', 0).o}</g>`; if (k) o += rlBarra(x0, y); });
+    o += rlBarra(310, y) + `<path class="rl-regu" d="M14 104 L306 96 L14 112"/><text class="rl-etq" x="14" y="16">poco</text><text class="rl-etq" x="306" y="16" text-anchor="end">más</text>`;
+    return { h: 118, s: o };
+  },
+  'rl-salto': () => {
+    const y = 74, bl = [{ d: 'h', a: 2 }, { d: 'h', a: 4 }], co = [2, 4, 6, 4, 2, 4, 6, 7].map(a => ({ d: 'e', a }));
+    let o = rlPauta(10, 120, y) + rlBarra(120, y) + rlNotas(bl, 10, 110, y, 'azul').o + `<text class="rl-etq azul" x="65" y="104" text-anchor="middle">blancas</text>`;
+    o += rlPauta(200, 310, y, 'tenue') + rlBarra(310, y, 'tenue') + `<g class="rl-denso">${rlNotas(co, 200, 110, y, 'gris').o}</g><text class="rl-etq gris" x="255" y="104" text-anchor="middle">corcheas</text>`;
+    o += `<path class="rl-brinco" d="M122 40 C 140 0, 180 0, 196 36 m-12 -6 l12 6 l2 -13"/><g class="rl-tacha"><path d="M148 6 l20 18 M168 6 l-20 18"/></g>`;
+    return { h: 112, s: o };
+  },
+  'rl-rango': () => {
+    const y = 64, vars = [[{ d: 'rw' }], [{ d: 'w', a: 4 }], [{ d: 'h', a: 3 }, { d: 'h', a: 5 }], [{ d: 'q', a: 3 }, { d: 'q', a: 5 }, { d: 'h', a: 6 }], [{ d: 'q', a: 2 }, { d: 'q', a: 4 }, { d: 'q', a: 6 }, { d: 'q', a: 5 }], [{ d: 'e', a: 4 }, { d: 'e', a: 5 }, { d: 'q', a: 7 }, { d: 'q', a: 5 }, { d: 'q', a: 3 }], [{ d: 'e', a: 2 }, { d: 'e', a: 4 }, { d: 'e', a: 5 }, { d: 'e', a: 7 }, { d: 'q', a: 6 }, { d: 'q', a: 4 }]];
+    let o = rlPauta(90, 230, y) + rlBarra(90, y) + rlBarra(230, y);
+    vars.forEach((f, k) => { o += `<g class="rl-var" style="--k:${k}">${rlNotas(f, 90, 140, y, 'canta', 0).o.replace(/rl-n /g, 'rl-n fijo ')}</g>`; });
+    o += `<line class="rl-riel" x1="40" y1="96" x2="280" y2="96"/><rect class="rl-riel-on" x="40" y="93" width="240" height="6" rx="3"/>`;
+    for (let k = 0; k <= 6; k++) o += `<text class="rl-num" x="${40 + k * 40}" y="116">${k}</text>`;
+    o += `<g class="rl-cursor-r"><circle cx="40" cy="96" r="9"/></g>`;
+    return { h: 120, s: o };
+  },
+  'rl-variedad': () => {
+    const dens = [1, 4, 0, 2, 6, 3], xs = dens.map((_, k) => 30 + k * 52);
+    let o = '';
+    dens.forEach((n, k) => { const x = xs[k]; o += `<g class="rl-col" style="--k:${k}"><rect class="rl-col-b" x="${x - 16}" y="${100 - n * 11 - 4}" width="32" height="${n * 11 + 4}" rx="5"/>${n === 0 ? `<rect class="rl-sil-b" x="${x - 6}" y="88" width="12" height="5"/>` : ''}<text class="rl-num" x="${x}" y="116">${n}</text></g>`; });
+    let d = `M${xs[0]} ${100 - dens[0] * 11 - 14}`; for (let k = 1; k < xs.length; k++) { const a = [xs[k - 1], 100 - dens[k - 1] * 11 - 14], b = [xs[k], 100 - dens[k] * 11 - 14], m = 26; d += ` C${a[0] + m} ${a[1]} ${b[0] - m} ${b[1]} ${b[0]} ${b[1]}`; }
+    o += `<path class="rl-ondula" d="${d}"/><text class="rl-etq" x="8" y="14">notas por compás</text>`;
+    return { h: 120, s: o };
+  },
+  'rl-opciones': () => {
+    const fines = [[264, 16, 'misma nota'], [264, 46, 'que quede sonando'], [264, 76, 'repetir un patrón'], [264, 106, 'silencio']];
+    let o = `<g class="rl-raiz"><rect x="10" y="44" width="92" height="34" rx="17"/><text x="56" y="66">ritmo libre</text></g>`;
+    fines.forEach(([x, y, t], k) => { o += `<path class="rl-rama" style="--k:${k}" d="M102 61 C 150 61, 160 ${y}, 206 ${y}"/><g class="rl-hoja" style="--k:${k}"><circle cx="212" cy="${y}" r="5"/><text x="222" y="${y + 4.5}">${t}</text></g>`; });
+    return { h: 120, s: o };
+  },
+  'rl-misma': () => {
+    const y = 86;
+    let o = rlPauta(14, 306, y) + rlBarra(160, y) + rlBarra(306, y) + rlCifra(80, 22, 'D-7') + rlCifra(232, 22, 'G7');
+    o += `<rect class="rl-banda" x="40" y="${y - 37}" width="240" height="14" rx="7"/>`;
+    o += rlNotas([{ d: 'h', a: 6 }, { d: 'h', a: 6 }], 14, 146, y, 'canta').o + rlNotas([{ d: 'h', a: 6 }, { d: 'rh' }], 160, 146, y, 'canta', 2).o;
+    o += `<text class="rl-grado" x="80" y="110">es la fundamental</text><text class="rl-grado" x="232" y="110">es la quinta</text>`;
+    return { h: 116, s: o };
+  },
+  'rl-liga': () => {
+    const y = 86;
+    let o = rlPauta(14, 306, y) + rlBarra(160, y) + rlBarra(306, y) + rlCifra(80, 22, 'Cmaj7') + rlCifra(232, 22, 'A-7');
+    o += rlNotas([{ d: 'q', a: 2 }, { d: 'q', a: 4 }, { d: 'h', a: 7 }], 14, 146, y, 'canta').o + rlNotas([{ d: 'h', a: 7 }, { d: 'rh' }], 160, 146, y, 'canta', 3).o;
+    o += `<path class="rl-ligadura" d="M95 ${y - 29} C 118 ${y - 16}, 146 ${y - 16}, 163 ${y - 29}"/>`;
+    [0, 1, 2].forEach(k => { o += `<path class="rl-resuena" style="--k:${k}" d="M${190 + k * 12} ${y - 44} q6 9 0 18"/>`; });
+    o += `<text class="rl-grado" x="80" y="110">es la tercera</text><text class="rl-grado" x="232" y="110">es la quinta</text>`;
+    return { h: 116, s: o };
+  },
+  'rl-patron': () => {
+    const y = 84, ritmo = [['e', 'e', 'q', 'rq', 'q'], [4, 5, 7, null, 6], [2, 3, 5, null, 4]];
+    const mk = alts => ritmo[0].map((d, i) => d[0] === 'r' ? { d } : { d, a: alts[i] });
+    let o = rlPauta(14, 306, y) + rlBarra(160, y) + rlBarra(306, y) + rlNotas(mk(ritmo[1]), 14, 146, y, 'canta').o + rlNotas(mk(ritmo[2]), 160, 146, y, 'canta', 4).o;
+    o += `<g class="rl-llave-a"><path d="M24 26 v-6 H150 v6"/><text x="87" y="14">patrón</text></g><g class="rl-llave-a b"><path d="M170 26 v-6 H296 v6"/><text x="233" y="14">el mismo patrón</text></g>`;
+    return { h: 108, s: o };
+  },
+  'rl-silencio': () => {
+    const y = 80;
+    let o = rlPauta(14, 306, y) + rlBarra(110, y) + rlBarra(210, y) + rlBarra(306, y);
+    o += rlNotas([{ d: 'q', a: 3 }, { d: 'q', a: 5 }, { d: 'h', a: 4 }], 14, 96, y, 'gris').o;
+    o += `<g class="rl-calma"><rect class="rl-aura" x="118" y="${y - 50}" width="84" height="60" rx="12"/></g>` + rlNotas([{ d: 'rw', c: 'grande' }], 110, 100, y).o;
+    o += rlNotas([{ d: 'h', a: 6 }, { d: 'h', a: 5 }], 210, 96, y, 'gris').o + `<text class="rl-etq naranja" x="160" y="104" text-anchor="middle">no tocar también es tocar</text>`;
+    return { h: 110, s: o };
+  },
+  'rl-capas': () => {
+    const capas = [['dirección melódica fija', 'azul'], ['dirección melódica libre', 'azul2'], ['ritmo libre', 'naranja']];
+    let o = '';
+    capas.forEach(([t, c], k) => { const y = 82 - k * 32; o += `<g class="rl-capa ${c}" style="--k:${k}"><rect x="50" y="${y}" width="220" height="26" rx="8"/><text x="160" y="${y + 18}">${t}</text></g>`; });
+    return { h: 112, s: o };
+  },
+  'rl-video': () => {
+    let o = `<rect class="rl-pantalla" x="70" y="8" width="180" height="96" rx="10"/><g class="rl-play"><circle cx="160" cy="50" r="20"/><path d="M154 40 v20 l17 -10 z"/></g>`;
+    o += `<rect class="rl-prog-f" x="84" y="88" width="152" height="5" rx="2.5"/><rect class="rl-prog" x="84" y="88" width="152" height="5" rx="2.5"/>`;
+    o += `<path class="rl-otra-vez" d="M280 40 a26 26 0 1 1 -10 -18 m2 -10 l-2 10 l-10 -2"/>`;
+    return { h: 112, s: o };
+  },
+  'rl-chau': () => {
+    const d = 'M20 80 C 60 80, 70 40, 110 46 S 160 90, 200 60 S 260 20, 300 30';
+    let o = `<path class="rl-final" d="${d}"/>`;
+    [[20, 80], [110, 46], [200, 60], [300, 30]].forEach(([x, y], k) => { o += `<g class="rl-pop" style="--k:${k};transform-origin:${x}px ${y}px"><ellipse cx="${x}" cy="${y}" rx="6.4" ry="4.6" transform="rotate(-22 ${x} ${y})"/><line x1="${x + 5.8}" y1="${y - 1}" x2="${x + 5.8}" y2="${y - 26}"/></g>`; });
+    return { h: 108, s: o };
+  },
+};
 function visGrande(v) {
+  if (VIS_RL[v]) { const r = VIS_RL[v](); return `<svg class="vis-grande rl vg-${v}" viewBox="0 0 320 ${r.h}" aria-hidden="true">${r.s}</svg>`; }
   const cuerdas = (cls = k => '', extra = '') => [22, 48, 74].map((y, k) => `<line class="vg-cuerda ${cls(k)}" x1="20" y1="${y}" x2="300" y2="${y}" style="--k:${k};stroke-width:${[1.6, 2.4, 3.4][k]}"/>`).join('') + extra;
   const caja = (x, cl, k) => `<rect class="vg-caja ${cl}" x="${x}" y="30" width="30" height="34" rx="5" style="--k:${k}"/>`;
   let s = '';
@@ -6993,7 +7503,7 @@ window.addEventListener('resize', () => {
 /* ---------- Actualización sola (app del celu) ----------
    Al volver a la app (o a la pestaña), mira si publicamos algo nuevo. Si hay versión nueva y no está pasando nada
    (grabando, subiendo un video o guardando), recarga sola y vuelve al mismo paso. La sesión y los avances quedan en el aparato. */
-const VERSION_AULA = 'e6bdecc813';
+const VERSION_AULA = '2d50938953';
 let ultimoChequeo = 0;
 function sePuedeRecargar() {
   if (gr) return false;                                  // grabador abierto

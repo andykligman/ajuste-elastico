@@ -7,6 +7,9 @@
 # de la última sílaba. Se detecta como un tramo que se repite casi idéntico (similitud > 0,944) y se corta ahí.
 import subprocess, sys, re, numpy as np
 inp, out = sys.argv[1], sys.argv[2]
+# --agil: pausas internas todavía más cortas (> 0,25 s quedan en 0,13 s) para visualizadores lo más dinámicos posible
+agil = '--agil' in sys.argv[3:]
+LARGA, QUEDA = (25, 13) if agil else (35, 22)
 SR = 48000
 raw = subprocess.run(['ffmpeg','-v','error','-i',inp,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout
 x = np.frombuffer(raw, np.float32).astype(np.float64)
@@ -39,9 +42,9 @@ while i < fin:
         j = i
         while j < fin and not voz[j]: j += 1
         largo = j - i
-        if largo > 35 and j < fin:
-            sobra = largo - 22
-            keep.append((k, i + 11)); k = i + 11 + sobra
+        if largo > LARGA and j < fin:
+            sobra = largo - QUEDA
+            keep.append((k, i + QUEDA // 2)); k = i + QUEDA // 2 + sobra
         i = j
     else: i += 1
 keep.append((k, fin))

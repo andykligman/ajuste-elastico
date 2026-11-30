@@ -542,7 +542,254 @@ function imgsVis(t) {
   });
   return `<span class="vis-img ${loop ? 'vi-loop' : 'vi-una'} ${t.imgTenue ? 'vi-tenue' : ''}" style="--n:${fs.length}">${frames.join('')}</span>`;
 }
+/* ---- Dibujos del visualizador de ritmo libre (Módulo 1, paso «Ritmo libre») ----
+   Cada uno devuelve { h, s }: alto del viewBox (ancho 320) y el contenido. Pentagrama de 10 px entre líneas, y = línea de abajo,
+   altura de nota en pasos de 5 px (0 = Mi4 en la 1ª línea, 6 = Re5 en la 4ª). Clases rl-* en alumno.css. */
+const rlPauta = (x0, x1, y, cls = '') => [0, 1, 2, 3, 4].map(k => `<line class="rl-pauta ${cls}" x1="${x0}" y1="${y - k * 10}" x2="${x1}" y2="${y - k * 10}"/>`).join('');
+const rlBarra = (x, y, cls = '') => `<line class="rl-bar ${cls}" x1="${x}" y1="${y - 40}" x2="${x}" y2="${y}"/>`;
+// figuras: w redonda, h blanca, q negra, e corchea (dos e seguidas van barradas), rw/rh/rq silencios. a: altura
+function rlNotas(figs, x0, w, y, cls = '', k0 = 0) {
+  const peso = { w: 4, h: 2, q: 1, e: .5, rw: 4, rh: 2, rq: 1 }, tot = figs.reduce((s, f) => s + peso[f.d], 0), u = (w - 14) / tot;
+  let t = 0, o = '', k = k0; const pos = [], pares = new Set();
+  for (let i = 0; i < figs.length; i++) if (figs[i].d === 'e' && figs[i + 1] && figs[i + 1].d === 'e') { pares.add(i); i++; }
+  figs.forEach((f, i) => {
+    const x = x0 + 9 + t * u + (f.d === 'w' || f.d === 'rw' ? (w - 18) / 2 - 2 : 0), yh = y - (f.a ?? 4) * 5; t += peso[f.d];
+    if (f.d[0] === 'r') {
+      const ym = y - 20;
+      o += f.d === 'rw' ? `<rect class="rl-sil-b ${f.c || ''}" x="${x - 6}" y="${ym - 10}" width="12" height="5"/>` : f.d === 'rh' ? `<rect class="rl-sil-b ${f.c || ''}" x="${x - 6}" y="${ym - 5}" width="12" height="5"/>`
+        : `<path class="rl-sil ${f.c || ''}" d="M${x - 2} ${ym - 13} l5 6 l-5 5 l5 7 q-6 -2 -3 4"/>`;
+      pos.push(null); return;
+    }
+    const hueca = f.d === 'w' || f.d === 'h', c = f.c || cls;
+    let g = `<g class="rl-n ${c}" style="--k:${k++}"><ellipse class="rl-cab ${hueca ? 'hueca' : ''}" cx="${x}" cy="${yh}" rx="5.6" ry="4" transform="rotate(-22 ${x} ${yh})"/>`;
+    if (f.d !== 'w') g += `<line class="rl-plica" x1="${x + 5}" y1="${yh - 1}" x2="${x + 5}" y2="${yh - 28}"/>`;
+    if (f.d === 'e' && !pares.has(i) && !pares.has(i - 1)) g += `<path class="rl-gancho" d="M${x + 5} ${yh - 28} q9 6 6 16"/>`;
+    o += g + '</g>'; pos.push({ x, yh, f });
+  });
+  pares.forEach(i => { const p = pos[i], q = pos[i + 1]; o += `<line class="rl-viga ${figs[i].c || cls}" x1="${p.x + 5}" y1="${p.yh - 28}" x2="${q.x + 5}" y2="${q.yh - 28}"/>`; });
+  return { o, pos };
+}
+const rlCifra = (x, y, t, cls = '') => `<text class="rl-cifra ${cls}" x="${x}" y="${y}">${t.replace(/b(?=\d|maj|$)/g, '♭').replace('maj7', 'Δ7').replace('-', '–')}</text>`;
+const rlCabeza = (x, y, cls = '') => `<path transform="translate(${2 * x + 24} 0) scale(-1 1)" class="rl-perfil ${cls}" d="M${x} ${y + 44} v-12 q-14 -2 -12 -16 q-8 -2 -2 -10 q-4 -4 -2 -10 q2 -18 22 -20 q24 -2 28 22 q3 16 -8 26 v20"/>`;
+const VIS_RL = {
+  'rl-libre': () => {
+    const y = 92, fijo = [[42, 0], [78, 2], [114, 4], [150, 6], [186, 0], [222, 2], [258, 4], [294, 6]], libre = [[40, 3], [64, 5], [0, 0], [146, 2], [196, 6], [236, 7], [252, 5], [292, 3]];
+    let o = rlPauta(18, 308, y) + rlBarra(168, y) + rlBarra(308, y);
+    [42, 78, 114, 150, 186, 222, 258, 294].forEach((x, k) => { o += `<line class="rl-grilla" x1="${x}" y1="${y - 52}" x2="${x}" y2="${y + 8}"/>`; });
+    o += `<path class="rl-curva-libre" d="M40 ${y - 15} C 52 ${y - 30}, 58 ${y - 28}, 64 ${y - 25} S 120 ${y - 2}, 146 ${y - 10} S 180 ${y - 36}, 196 ${y - 30} S 226 ${y - 42}, 236 ${y - 35} S 248 ${y - 24}, 252 ${y - 25} S 282 ${y - 10}, 292 ${y - 15}"/>`;
+    fijo.forEach(([x, a], k) => {
+      const [x2, a2] = libre[k], fuera = x2 === 0;
+      o += `<g class="rl-vuela ${fuera ? 'se-va' : ''}" style="--k:${k};--dx:${fuera ? 0 : x2 - x}px;--dy:${fuera ? 0 : (a - a2) * 5}px"><ellipse class="rl-cab" cx="${x}" cy="${y - a * 5}" rx="5.6" ry="4" transform="rotate(-22 ${x} ${y - a * 5})"/></g>`;
+    });
+    o += `<text class="rl-etq rl-fijo-t" x="18" y="22">fijo</text><text class="rl-etq rl-libre-t" x="18" y="22">libre</text>`;
+    return { h: 112, s: o };
+  },
+  'rl-mismos': () => {
+    const ac = ['D-7', 'G7', 'Cmaj7', 'Cmaj7'], fx = f => 70 + (f - 4) * 46, sy = s => 70 + (s - 1) * 9;
+    const notas = [
+      [[6, 5], [6, 8], [5, 5], [5, 8], [4, 7], [3, 5], [3, 7], [2, 6], [1, 5], [1, 8]],
+      [[6, 7], [5, 5], [5, 8], [4, 5], [3, 4], [3, 7], [2, 6], [1, 7]],
+      [[6, 7], [6, 8], [5, 7], [4, 5], [3, 4], [3, 5], [2, 5], [2, 8], [1, 7], [1, 8]],
+    ];
+    let o = '';
+    ac.forEach((a, k) => { const x = 22 + k * 72; o += `<g class="rl-compas" style="--k:${k}"><rect x="${x}" y="8" width="66" height="34" rx="6"/>${rlCifra(x + 33, 31, a)}</g>`; });
+    o += `<rect class="rl-diapason" x="56" y="64" width="${46 * 5 + 14}" height="${9 * 5 + 12}" rx="4"/>`;
+    for (let f = 4; f <= 9; f++) o += `<line class="rl-traste" x1="${fx(f) - 23}" y1="66" x2="${fx(f) - 23}" y2="${sy(6) + 4}"/>`;
+    for (let s = 1; s <= 6; s++) o += `<line class="rl-cuerda" x1="56" y1="${sy(s)}" x2="${56 + 46 * 5 + 14}" y2="${sy(s)}" style="stroke-width:${.8 + s * .35}"/>`;
+    o += `<text class="rl-mini" x="${fx(5)}" y="${sy(6) + 18}">V</text><text class="rl-mini" x="${fx(7)}" y="${sy(6) + 18}">VII</text>`;
+    o += `<rect class="rl-pos" x="${fx(4) - 21}" y="62" width="${46 * 5 - 4}" height="${9 * 5 + 16}" rx="8"/>`;
+    [0, 1, 2, 2].forEach((n, k) => { o += `<g class="rl-acorde" style="--k:${k}">${notas[n].map(([s, f]) => `<circle cx="${fx(f)}" cy="${sy(s)}" r="5.2"/>`).join('')}</g>`; });
+    return { h: 140, s: o };
+  },
+  'rl-chip': () => {
+    let o = `<text class="rl-lado izq" x="64" y="62">ejercicio</text><text class="rl-lado der" x="256" y="62">música</text>`;
+    o += `<rect class="rl-track" x="120" y="36" width="80" height="40" rx="20"/><g class="rl-knob"><circle cx="140" cy="56" r="15"/></g>`;
+    [[160, 18], [206, 30], [214, 82], [160, 96], [108, 84]].forEach(([x, y], k) => { o += `<path class="rl-chispa" style="--k:${k}" d="M${x} ${y} l0 0"/>`; });
+    return { h: 112, s: o };
+  },
+  'rl-antes': () => {
+    const ac = ['D-7', 'G7', 'Cmaj7'];
+    let o = '';
+    ac.forEach((a, k) => { const x = 22 + k * 104; o += `<g class="rl-caja-gris"><rect x="${x}" y="46" width="68" height="38" rx="7"/>${rlCifra(x + 34, 71, a, 'gris')}</g>`; });
+    [0, 1].forEach(k => { const x = 90 + k * 104; o += `<path class="rl-enlace" style="--k:${k}" d="M${x} 58 C ${x + 10} 30, ${x + 26} 30, ${x + 36} 58"/><path class="rl-tic" style="--k:${k}" d="M${x + 11} 22 l6 6 l11 -12"/>`; });
+    o += `<text class="rl-pregunta-chica" x="160" y="108">¿puedo?</text>`;
+    return { h: 116, s: o };
+  },
+  'rl-cauce': () => {
+    const rio = 'M14 70 C 60 70, 80 36, 130 40 S 210 86, 250 70 S 290 46, 310 50';
+    let o = `<path class="rl-orilla" d="M14 52 C 60 52, 80 18, 130 22 S 210 68, 250 52 S 290 28, 310 32"/><path class="rl-orilla" d="M14 88 C 60 88, 80 54, 130 58 S 210 104, 250 88 S 290 64, 310 68"/>`;
+    o += `<path class="rl-agua" d="${rio}"/>`;
+    [[30, 20], [52, 98], [24, 104], [70, 12], [46, 8]].forEach(([x, y], k) => { o += `<circle class="rl-suelta" style="--k:${k};--dx:${(14 - x) + 6}px;--dy:${70 - y}px" cx="${x}" cy="${y}" r="4.5"/>`; });
+    for (let k = 0; k < 5; k++) o += `<circle class="rl-viaja" r="4.5"><animateMotion dur="4.5s" begin="${(1.6 + k * .9).toFixed(1)}s" repeatCount="indefinite" path="${rio}"/></circle>`;
+    return { h: 112, s: o };
+  },
+  'rl-limites': () => {
+    let o = `<rect class="rl-marco" x="40" y="14" width="240" height="84" rx="10"/><text class="rl-marco-t" x="52" y="10">mismas notas</text><text class="rl-marco-t" x="268" y="112" text-anchor="end">mismos compases</text>`;
+    const d = 'M52 80 C 70 30, 92 30, 104 56 S 128 92, 150 70 S 170 20, 192 26 S 214 86, 236 74 S 262 30, 270 40';
+    o += `<path class="rl-melo" d="${d}"/>`;
+    [[52, 80], [104, 56], [150, 70], [192, 26], [236, 74], [270, 40]].forEach(([x, y], k) => { o += `<circle class="rl-melo-n" style="--k:${k}" cx="${x}" cy="${y}" r="5"/>`; });
+    return { h: 118, s: o };
+  },
+  'rl-cantar': () => {
+    let o = rlCabeza(34, 20);
+    [0, 1, 2].forEach(k => { o += `<path class="rl-onda-voz" style="--k:${k}" d="M${92 + k * 12} ${54 - k * 8} q${8 + k * 3} ${14 + k * 6} 0 ${28 + k * 14}"/>`; });
+    o += `<g class="rl-guit"><path class="rl-guit-cuerpo" d="M226 92 c-26 0 -34 -14 -26 -26 c4 -6 2 -12 -2 -16 c-8 -10 2 -24 18 -22 c8 1 12 6 18 6 c6 0 10 -5 18 -6 c16 -2 26 12 18 22 c-4 4 -6 10 -2 16 c8 12 0 26 -26 26 z" transform="rotate(-16 236 64)"/><circle class="rl-guit-boca" cx="236" cy="62" r="8"/><line class="rl-guit-mango" x1="248" y1="40" x2="292" y2="-2"/><g class="rl-guit-cuerdas"><line x1="226" y1="74" x2="290" y2="0"/><line x1="230" y1="76" x2="293" y2="3"/><line x1="234" y1="78" x2="296" y2="6"/></g></g>`;
+    o += `<path class="rl-une" d="M118 30 C 150 0, 180 0, 206 26"/>`;
+    [[136, 14], [160, 6], [184, 10]].forEach(([x, y], k) => { o += `<g class="rl-notita" style="--k:${k}"><ellipse cx="${x}" cy="${y + 8}" rx="5" ry="3.6" transform="rotate(-22 ${x} ${y + 8})"/><line x1="${x + 4.5}" y1="${y + 7}" x2="${x + 4.5}" y2="${y - 12}"/></g>`; });
+    return { h: 112, s: o };
+  },
+  'rl-cantable': () => {
+    const y = 94, figs = [{ d: 'q', a: 2 }, { d: 'e', a: 4 }, { d: 'e', a: 5 }, { d: 'h', a: 7 }, { d: 'q', a: 6 }, { d: 'q', a: 4 }, { d: 'h', a: 3 }];
+    const r1 = rlNotas(figs.slice(0, 4), 26, 140, y, 'canta'), r2 = rlNotas(figs.slice(4), 166, 140, y, 'canta', 4);
+    let o = rlPauta(18, 308, y) + rlBarra(166, y) + rlBarra(306, y) + r1.o + r2.o;
+    const pts = r1.pos.concat(r2.pos).filter(Boolean).map(p => [p.x, p.yh - 40]);
+    let d = `M${pts[0][0]} ${pts[0][1]}`; for (let n = 1; n < pts.length; n++) { const [a, b] = [pts[n - 1], pts[n]], m = (b[0] - a[0]) / 2; d += ` C${a[0] + m} ${a[1]} ${b[0] - m} ${b[1]} ${b[0]} ${b[1]}`; }
+    o = `<path class="rl-voz-linea" d="${d}"/>` + o + `<text class="rl-etq azul" x="18" y="14">tu voz</text><rect class="rl-cabezal" x="18" y="${y - 52}" width="3" height="62" rx="1.5"/>`;
+    return { h: 112, s: o };
+  },
+  'rl-noalto': () => {
+    const xs = [30, 92, 160, 228, 290];
+    let o = `<line class="rl-sendero" x1="30" y1="76" x2="290" y2="76"/>`;
+    xs.forEach((x, k) => { o += k === 2 ? `<g class="rl-hito"><circle cx="${x}" cy="76" r="17"/><text x="${x}" y="81">♪</text></g><text class="rl-hito-t" x="${x}" y="110">cantar</text>` : `<circle class="rl-paso" cx="${x}" cy="76" r="6"/>`; });
+    o += `<path class="rl-esquiva" d="M92 66 C 120 12, 200 12, 228 66"/><g class="rl-tacha"><path d="M146 18 l28 22 M174 18 l-28 22"/></g>`;
+    o += `<circle class="rl-va" r="7"><animateMotion dur="3.2s" begin="1.8s" repeatCount="indefinite" path="M30 76 H290"/></circle>`;
+    return { h: 116, s: o };
+  },
+  'rl-aunque': () => {
+    const tags = [['te cuesta', 44], ['es nuevo', 160], ['no canto bien', 276]];
+    let o = tags.map(([t, x], k) => `<g class="rl-tag" style="--k:${k}"><rect x="${x - 50}" y="12" width="100" height="26" rx="13"/><text x="${x}" y="30">${t}</text></g>`).join('');
+    let d = 'M20 82'; for (let k = 0; k < 14; k++) { const x = 20 + (k + 1) * 20, yy = 82 + (k % 2 ? 1 : -1) * (10 + ruido(k, 3) * 12); d += ` Q ${x - 10} ${yy}, ${x} 82`; }
+    o += `<path class="rl-voz-imperf" d="${d}"/><text class="rl-igual" x="300" y="112">igual sirve</text>`;
+    return { h: 116, s: o };
+  },
+  'rl-dos': () => {
+    const xs = [40, 84, 112, 160, 206, 236, 282], voz = [70, 50, 44, 30, 40, 58, 46], gui = [100, 92, 104, 84, 96, 108, 98];
+    let o = `<text class="rl-etq azul" x="8" y="20">voz</text><text class="rl-etq naranja" x="8" y="122">guitarra</text>`;
+    xs.forEach((x, k) => { o += `<line class="rl-sincro" style="--k:${k}" x1="${x}" y1="${voz[k] + 7}" x2="${x}" y2="${gui[k] - 7}"/>`; });
+    let d = `M${xs[0]} ${voz[0]}`; for (let k = 1; k < xs.length; k++) { const m = (xs[k] - xs[k - 1]) / 2; d += ` C${xs[k - 1] + m} ${voz[k - 1]} ${xs[k] - m} ${voz[k]} ${xs[k]} ${voz[k]}`; }
+    o += `<path class="rl-voz-linea fija" d="${d}"/>`;
+    xs.forEach((x, k) => { o += `<circle class="rl-pt-voz" style="--k:${k}" cx="${x}" cy="${voz[k]}" r="5"/><ellipse class="rl-pt-gui" style="--k:${k}" cx="${x}" cy="${gui[k]}" rx="6" ry="4.4" transform="rotate(-22 ${x} ${gui[k]})"/>`; });
+    return { h: 128, s: o };
+  },
+  'rl-idea': () => {
+    let o = rlCabeza(18, 40) + `<g class="rl-nube"><path d="M62 30 q-4 -18 14 -20 q6 -12 22 -6 q14 -8 22 6 q16 0 14 16 q4 14 -12 16 h-46 q-16 -2 -14 -12 z"/></g><path class="rl-idea-melo" d="M70 28 C 80 10, 90 34, 100 20 S 118 14, 126 24"/>`;
+    o += `<circle class="rl-burbu" cx="60" cy="50" r="3"/><circle class="rl-burbu b2" cx="54" cy="58" r="2"/>`;
+    o += `<path class="rl-baja-melo" d="M126 24 C 170 20, 186 70, 214 74 S 260 60, 300 66"/>`;
+    for (let s = 0; s < 4; s++) o += `<line class="rl-cuerda tenue" x1="184" y1="${86 + s * 7}" x2="310" y2="${86 + s * 7}"/>`;
+    [[196, 1], [222, 3], [248, 0], [274, 2], [300, 1]].forEach(([x, s], k) => { o += `<circle class="rl-dedo-pt" style="--k:${k}" cx="${x}" cy="${86 + s * 7}" r="4"/>`; });
+    return { h: 116, s: o };
+  },
+  'rl-musicos': () => {
+    let o = '';
+    const piano = x => { let p = `<rect class="rl-ins" x="${x - 30}" y="64" width="60" height="34" rx="3"/>`; for (let k = 1; k < 6; k++) p += `<line class="rl-tecla" x1="${x - 30 + k * 10}" y1="64" x2="${x - 30 + k * 10}" y2="98"/>`; [1, 2, 4, 5].forEach(k => { p += `<rect class="rl-negra" x="${x - 33 + k * 10}" y="64" width="6" height="20" rx="1"/>`; }); return p; };
+    const guit = x => `<path class="rl-ins" d="M${x} 100 c-16 0 -22 -8 -17 -16 c3 -4 1 -8 -1 -10 c-5 -7 1 -15 11 -14 c4 1 5 3 7 3 c2 0 3 -2 7 -3 c10 -1 16 7 11 14 c-2 2 -4 6 -1 10 c5 8 -1 16 -17 16 z"/><circle class="rl-negra" cx="${x}" cy="80" r="4.5"/><line class="rl-guit-mango" x1="${x}" y1="60" x2="${x}" y2="30"/>`;
+    [[44, piano], [124, guit], [204, piano], [284, guit]].forEach(([x, f], k) => {
+      o += `<g class="rl-musico" style="--k:${k}">${f(x)}<path class="rl-canta" d="M${x - 16} ${k % 2 ? 22 : 46} q8 -12 16 0 t16 0"/></g>`;
+    });
+    return { h: 108, s: o };
+  },
+  'rl-grunido': () => {
+    let d = 'M16 70'; for (let k = 0; k < 28; k++) { const x = 16 + (k + 1) * 10.4, yy = 70 + Math.sin(k * 1.3) * 10 + (ruido(k, 7) - .5) * 26; d += ` L${x.toFixed(1)} ${yy.toFixed(1)}`; }
+    let o = `<path class="rl-garabato" d="${d}"/>`;
+    [['mmh', 54, 40], ['ahh', 150, 30], ['hm', 236, 44], ['ooh', 292, 26]].forEach(([t, x, y], k) => { o += `<text class="rl-sonido" style="--k:${k}" x="${x}" y="${y}">${t}</text>`; });
+    return { h: 108, s: o };
+  },
+  'rl-entranas': () => {
+    let o = `<path class="rl-cuerpo" d="M60 112 v-30 q0 -24 22 -30 q-14 -8 -14 -24 q0 -22 22 -22 q22 0 22 22 q0 16 -14 24 q22 6 22 30 v30"/>`;
+    o += `<circle class="rl-nucleo" cx="90" cy="86" r="9"/><circle class="rl-nucleo-onda" cx="90" cy="86" r="9"/>`;
+    o += `<path class="rl-sube" d="M90 86 C 90 64, 92 50, 104 30 C 140 -2, 170 70, 200 48 S 260 20, 304 40"/>`;
+    return { h: 116, s: o };
+  },
+  'rl-menos': () => {
+    const y = 84, c = [[{ d: 'rw' }], [{ d: 'w', a: 4 }], [{ d: 'h', a: 4 }, { d: 'h', a: 6 }], [{ d: 'q', a: 4 }, { d: 'q', a: 5 }, { d: 'h', a: 7 }]];
+    let o = rlPauta(10, 310, y);
+    c.forEach((f, k) => { const x0 = 10 + k * 75; o += `<g class="rl-crece" style="--k:${k}">${rlNotas(f, x0, 75, y, k ? 'canta' : '', 0).o}</g>`; if (k) o += rlBarra(x0, y); });
+    o += rlBarra(310, y) + `<path class="rl-regu" d="M14 104 L306 96 L14 112"/><text class="rl-etq" x="14" y="16">poco</text><text class="rl-etq" x="306" y="16" text-anchor="end">más</text>`;
+    return { h: 118, s: o };
+  },
+  'rl-salto': () => {
+    const y = 74, bl = [{ d: 'h', a: 2 }, { d: 'h', a: 4 }], co = [2, 4, 6, 4, 2, 4, 6, 7].map(a => ({ d: 'e', a }));
+    let o = rlPauta(10, 120, y) + rlBarra(120, y) + rlNotas(bl, 10, 110, y, 'azul').o + `<text class="rl-etq azul" x="65" y="104" text-anchor="middle">blancas</text>`;
+    o += rlPauta(200, 310, y, 'tenue') + rlBarra(310, y, 'tenue') + `<g class="rl-denso">${rlNotas(co, 200, 110, y, 'gris').o}</g><text class="rl-etq gris" x="255" y="104" text-anchor="middle">corcheas</text>`;
+    o += `<path class="rl-brinco" d="M122 40 C 140 0, 180 0, 196 36 m-12 -6 l12 6 l2 -13"/><g class="rl-tacha"><path d="M148 6 l20 18 M168 6 l-20 18"/></g>`;
+    return { h: 112, s: o };
+  },
+  'rl-rango': () => {
+    const y = 64, vars = [[{ d: 'rw' }], [{ d: 'w', a: 4 }], [{ d: 'h', a: 3 }, { d: 'h', a: 5 }], [{ d: 'q', a: 3 }, { d: 'q', a: 5 }, { d: 'h', a: 6 }], [{ d: 'q', a: 2 }, { d: 'q', a: 4 }, { d: 'q', a: 6 }, { d: 'q', a: 5 }], [{ d: 'e', a: 4 }, { d: 'e', a: 5 }, { d: 'q', a: 7 }, { d: 'q', a: 5 }, { d: 'q', a: 3 }], [{ d: 'e', a: 2 }, { d: 'e', a: 4 }, { d: 'e', a: 5 }, { d: 'e', a: 7 }, { d: 'q', a: 6 }, { d: 'q', a: 4 }]];
+    let o = rlPauta(90, 230, y) + rlBarra(90, y) + rlBarra(230, y);
+    vars.forEach((f, k) => { o += `<g class="rl-var" style="--k:${k}">${rlNotas(f, 90, 140, y, 'canta', 0).o.replace(/rl-n /g, 'rl-n fijo ')}</g>`; });
+    o += `<line class="rl-riel" x1="40" y1="96" x2="280" y2="96"/><rect class="rl-riel-on" x="40" y="93" width="240" height="6" rx="3"/>`;
+    for (let k = 0; k <= 6; k++) o += `<text class="rl-num" x="${40 + k * 40}" y="116">${k}</text>`;
+    o += `<g class="rl-cursor-r"><circle cx="40" cy="96" r="9"/></g>`;
+    return { h: 120, s: o };
+  },
+  'rl-variedad': () => {
+    const dens = [1, 4, 0, 2, 6, 3], xs = dens.map((_, k) => 30 + k * 52);
+    let o = '';
+    dens.forEach((n, k) => { const x = xs[k]; o += `<g class="rl-col" style="--k:${k}"><rect class="rl-col-b" x="${x - 16}" y="${100 - n * 11 - 4}" width="32" height="${n * 11 + 4}" rx="5"/>${n === 0 ? `<rect class="rl-sil-b" x="${x - 6}" y="88" width="12" height="5"/>` : ''}<text class="rl-num" x="${x}" y="116">${n}</text></g>`; });
+    let d = `M${xs[0]} ${100 - dens[0] * 11 - 14}`; for (let k = 1; k < xs.length; k++) { const a = [xs[k - 1], 100 - dens[k - 1] * 11 - 14], b = [xs[k], 100 - dens[k] * 11 - 14], m = 26; d += ` C${a[0] + m} ${a[1]} ${b[0] - m} ${b[1]} ${b[0]} ${b[1]}`; }
+    o += `<path class="rl-ondula" d="${d}"/><text class="rl-etq" x="8" y="14">notas por compás</text>`;
+    return { h: 120, s: o };
+  },
+  'rl-opciones': () => {
+    const fines = [[264, 16, 'misma nota'], [264, 46, 'que quede sonando'], [264, 76, 'repetir un patrón'], [264, 106, 'silencio']];
+    let o = `<g class="rl-raiz"><rect x="10" y="44" width="92" height="34" rx="17"/><text x="56" y="66">ritmo libre</text></g>`;
+    fines.forEach(([x, y, t], k) => { o += `<path class="rl-rama" style="--k:${k}" d="M102 61 C 150 61, 160 ${y}, 206 ${y}"/><g class="rl-hoja" style="--k:${k}"><circle cx="212" cy="${y}" r="5"/><text x="222" y="${y + 4.5}">${t}</text></g>`; });
+    return { h: 120, s: o };
+  },
+  'rl-misma': () => {
+    const y = 86;
+    let o = rlPauta(14, 306, y) + rlBarra(160, y) + rlBarra(306, y) + rlCifra(80, 22, 'D-7') + rlCifra(232, 22, 'G7');
+    o += `<rect class="rl-banda" x="40" y="${y - 37}" width="240" height="14" rx="7"/>`;
+    o += rlNotas([{ d: 'h', a: 6 }, { d: 'h', a: 6 }], 14, 146, y, 'canta').o + rlNotas([{ d: 'h', a: 6 }, { d: 'rh' }], 160, 146, y, 'canta', 2).o;
+    o += `<text class="rl-grado" x="80" y="110">es la fundamental</text><text class="rl-grado" x="232" y="110">es la quinta</text>`;
+    return { h: 116, s: o };
+  },
+  'rl-liga': () => {
+    const y = 86;
+    let o = rlPauta(14, 306, y) + rlBarra(160, y) + rlBarra(306, y) + rlCifra(80, 22, 'Cmaj7') + rlCifra(232, 22, 'A-7');
+    o += rlNotas([{ d: 'q', a: 2 }, { d: 'q', a: 4 }, { d: 'h', a: 7 }], 14, 146, y, 'canta').o + rlNotas([{ d: 'h', a: 7 }, { d: 'rh' }], 160, 146, y, 'canta', 3).o;
+    o += `<path class="rl-ligadura" d="M95 ${y - 29} C 118 ${y - 16}, 146 ${y - 16}, 163 ${y - 29}"/>`;
+    [0, 1, 2].forEach(k => { o += `<path class="rl-resuena" style="--k:${k}" d="M${190 + k * 12} ${y - 44} q6 9 0 18"/>`; });
+    o += `<text class="rl-grado" x="80" y="110">es la tercera</text><text class="rl-grado" x="232" y="110">es la quinta</text>`;
+    return { h: 116, s: o };
+  },
+  'rl-patron': () => {
+    const y = 84, ritmo = [['e', 'e', 'q', 'rq', 'q'], [4, 5, 7, null, 6], [2, 3, 5, null, 4]];
+    const mk = alts => ritmo[0].map((d, i) => d[0] === 'r' ? { d } : { d, a: alts[i] });
+    let o = rlPauta(14, 306, y) + rlBarra(160, y) + rlBarra(306, y) + rlNotas(mk(ritmo[1]), 14, 146, y, 'canta').o + rlNotas(mk(ritmo[2]), 160, 146, y, 'canta', 4).o;
+    o += `<g class="rl-llave-a"><path d="M24 26 v-6 H150 v6"/><text x="87" y="14">patrón</text></g><g class="rl-llave-a b"><path d="M170 26 v-6 H296 v6"/><text x="233" y="14">el mismo patrón</text></g>`;
+    return { h: 108, s: o };
+  },
+  'rl-silencio': () => {
+    const y = 80;
+    let o = rlPauta(14, 306, y) + rlBarra(110, y) + rlBarra(210, y) + rlBarra(306, y);
+    o += rlNotas([{ d: 'q', a: 3 }, { d: 'q', a: 5 }, { d: 'h', a: 4 }], 14, 96, y, 'gris').o;
+    o += `<g class="rl-calma"><rect class="rl-aura" x="118" y="${y - 50}" width="84" height="60" rx="12"/></g>` + rlNotas([{ d: 'rw', c: 'grande' }], 110, 100, y).o;
+    o += rlNotas([{ d: 'h', a: 6 }, { d: 'h', a: 5 }], 210, 96, y, 'gris').o + `<text class="rl-etq naranja" x="160" y="104" text-anchor="middle">no tocar también es tocar</text>`;
+    return { h: 110, s: o };
+  },
+  'rl-capas': () => {
+    const capas = [['dirección melódica fija', 'azul'], ['dirección melódica libre', 'azul2'], ['ritmo libre', 'naranja']];
+    let o = '';
+    capas.forEach(([t, c], k) => { const y = 82 - k * 32; o += `<g class="rl-capa ${c}" style="--k:${k}"><rect x="50" y="${y}" width="220" height="26" rx="8"/><text x="160" y="${y + 18}">${t}</text></g>`; });
+    return { h: 112, s: o };
+  },
+  'rl-video': () => {
+    let o = `<rect class="rl-pantalla" x="70" y="8" width="180" height="96" rx="10"/><g class="rl-play"><circle cx="160" cy="50" r="20"/><path d="M154 40 v20 l17 -10 z"/></g>`;
+    o += `<rect class="rl-prog-f" x="84" y="88" width="152" height="5" rx="2.5"/><rect class="rl-prog" x="84" y="88" width="152" height="5" rx="2.5"/>`;
+    o += `<path class="rl-otra-vez" d="M280 40 a26 26 0 1 1 -10 -18 m2 -10 l-2 10 l-10 -2"/>`;
+    return { h: 112, s: o };
+  },
+  'rl-chau': () => {
+    const d = 'M20 80 C 60 80, 70 40, 110 46 S 160 90, 200 60 S 260 20, 300 30';
+    let o = `<path class="rl-final" d="${d}"/>`;
+    [[20, 80], [110, 46], [200, 60], [300, 30]].forEach(([x, y], k) => { o += `<g class="rl-pop" style="--k:${k};transform-origin:${x}px ${y}px"><ellipse cx="${x}" cy="${y}" rx="6.4" ry="4.6" transform="rotate(-22 ${x} ${y})"/><line x1="${x + 5.8}" y1="${y - 1}" x2="${x + 5.8}" y2="${y - 26}"/></g>`; });
+    return { h: 108, s: o };
+  },
+};
 function visGrande(v) {
+  if (VIS_RL[v]) { const r = VIS_RL[v](); return `<svg class="vis-grande rl vg-${v}" viewBox="0 0 320 ${r.h}" aria-hidden="true">${r.s}</svg>`; }
   const cuerdas = (cls = k => '', extra = '') => [22, 48, 74].map((y, k) => `<line class="vg-cuerda ${cls(k)}" x1="20" y1="${y}" x2="300" y2="${y}" style="--k:${k};stroke-width:${[1.6, 2.4, 3.4][k]}"/>`).join('') + extra;
   const caja = (x, cl, k) => `<rect class="vg-caja ${cl}" x="${x}" y="30" width="30" height="34" rx="5" style="--k:${k}"/>`;
   let s = '';
