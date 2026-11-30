@@ -41,6 +41,7 @@ const VIDEOS = {
   '-M5xF9Crru8': 'Herramienta iReal: contrabajo acompañante',
   'c_aQIVXsF9M': 'Cuello de botella #1: anticipar los cambios',
   'JHJhLmtCsno': 'Cuello de botella #2: notas por cuerda',
+  '3QTUvQWdMwE': 'Cuellos de botella #4 - Anticipaciones',
   /* Módulo 2: ADN del Jazz */
   'BK6LGMZTU9M': 'Cómo transcribir eficientemente',
   'o-sV1KM5J-o': 'Notas de aproximación: cromáticos ascendentes',
@@ -640,13 +641,14 @@ const PROGRAMA = {
       video: { id: '86aNkZzca64' }, hotmart: 'R4jj2lj24a',
       progreso: [
         { id: 'bien', label: 'Me sale bien', nivel: 'listo', resp: 'Bárbaro! A lo que sigue' },
-        { id: 'cuesta', label: 'Me cuesta', nivel: 'casi', resp: 'Cuando las anticipaciones se traban, casi siempre el problema está **un paso antes**. Fijate cuál de los destapa cuellos de botella se parece a lo que te pasa, practicalo un rato y volvé al ejercicio.', muestra: ['apoyo'] },
+        { id: 'cuesta', label: 'Me cuesta', nivel: 'casi', resp: 'Mirate primero el **Cuello de botella #4: Anticipaciones**, que es para este ejercicio. Si sigue trabado, fijate cuál de los otros se parece a lo que te pasa, practicalo un rato y volvé al ejercicio.', muestra: ['apoyo'] },
         { id: 'no', label: 'No me sale', nivel: 'cuesta', resp: 'Demos **un paso atrás**: fijate cuál de los destapa cuellos de botella se parece a lo que te pasa y laburalo antes de volver. Y si querés, escribime y lo vemos!', muestra: ['apoyo', 'tempo'] },
       ],
       apoyo: {
         titulo: 'Destapa cuellos de botella',
         texto: 'Cada uno ataca un problema distinto. Elegí el que se parece a lo que te pasa.',
         items: [
+          { t: 'Cuello de botella #4: anticipaciones', cuando: 'Si te cuesta la ejercitación de anticipaciones: es el video auxiliar de este ejercicio.', video: 'https://www.youtube.com/watch?v=3QTUvQWdMwE' },
           { t: 'Cuello de botella #1: anticipar los cambios de acorde', cuando: 'Si cuando llega el cambio de acorde te quedás en blanco: entrena tener el acorde que viene en la cabeza antes de que llegue, que es justo lo que pide anticipar.', partes: [
             { titulo: 'Práctica', video: 'https://www.youtube.com/watch?v=c_aQIVXsF9M', tv: 'Ver el video de la demostración', url: DOC_M1, sec: SEC_M1.guia, td: 'Leer el documento práctico' },
             { titulo: 'Explicación (si con la práctica no alcanza)', video: 'https://www.youtube.com/watch?v=iHEcRTrt12I', tv: 'Ver el video de la explicación', url: DOC_M1, sec: SEC_M1.expl, td: 'Leer el documento de la explicación' } ] },
@@ -655,7 +657,7 @@ const PROGRAMA = {
         ],
       },
       titulo: 'Anticipaciones con ritmo fijo',
-      detalle: 'Hacelo tal cual el video, **con el ritmo fijo**, sobre tus compases. Probá en grupos de **1, 2 y 3 cuerdas**, y con **1, 2 y 3 notas por acorde**. Que esté desafiante!',
+      detalle: 'Hacelo tal cual el video, **con el ritmo fijo**, sobre tus compases. Probá en grupos de **1, 2 y 3 cuerdas**, y con **1, 2 y 3 notas por acorde**. Que esté desafiante!\nSi te cuesta la ejercitación, mirate este video auxiliar: [Cuellos de botella #4 - Anticipaciones](https://www.youtube.com/watch?v=3QTUvQWdMwE)',
       recursos: [{ t: 'Doc: Anticipaciones armónicas', url: DOC_M1, sec: ['h.d64b8tcry81', 'El ejercicio de anticipaciones'] }],
       problemas: [
         { id: 'tempo', q: 'A tempo no me sale',
