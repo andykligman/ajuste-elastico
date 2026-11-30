@@ -1948,7 +1948,15 @@ body.hay-grande #consulta,body.hay-grande .barra,body.hay-grande #panel-video{vi
 .rl-curva-libre{fill:none;stroke:var(--naranja);stroke-width:7;stroke-linecap:round;opacity:.22;stroke-dasharray:420;stroke-dashoffset:420;animation:rlDibuja 1.4s 2.5s ease forwards}
 .rl-fijo-t{animation:rlApaga .4s 1.3s forwards}.rl-libre-t{fill:var(--naranja);opacity:0;animation:rlAparece .4s 1.5s forwards}
 
-/* 2 · mismos compases, misma posición */
+/* 2 · mismas posiciones (cuerdas 3-2-1) */
+.rl-diag{opacity:0;animation:rlEntra .45s ease forwards;animation-delay:calc(.2s + var(--k)*.85s)}
+.rl-cuerda-v{stroke:#9DA2AC;stroke-width:1.6}
+.rl-punto{fill:var(--tinta)}.rl-punto.tonica{fill:var(--azul)}
+.rl-punto.cambia{fill:var(--naranja);transform-box:fill-box;transform-origin:center;animation:rlPopIn .45s ease forwards;animation-delay:calc(.45s + var(--k)*.85s)}
+.rl-tipo{font:700 13px var(--display);fill:var(--azul-txt);text-anchor:middle}
+.rl-flecha-d path{fill:none;stroke:var(--naranja);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rl-flecha-d text{font:600 10.5px var(--sans);fill:var(--naranja);text-anchor:middle}
+.rl-flecha-d{opacity:0;animation:rlAparece .35s ease forwards;animation-delay:calc(var(--k)*.85s)}
 .rl-compas rect{fill:#22304A;stroke:#3A4F7A;stroke-width:1.6;animation:rlCompasOn 4.8s infinite;animation-delay:calc(var(--k)*1.2s)}
 @keyframes rlCompasOn{0%,24%{fill:#3A4F7A;stroke:var(--azul)}25%,100%{fill:#22304A;stroke:#3A4F7A}}
 .rl-diapason{fill:#1d1f24;stroke:#3a3b41}
@@ -1984,34 +1992,24 @@ body.hay-grande #consulta,body.hay-grande .barra,body.hay-grande #panel-video{vi
 @keyframes rlAlCauce{80%{opacity:1}to{transform:translate(var(--dx),var(--dy));opacity:0}}
 .rl-viaja{fill:var(--naranja)}
 
-/* 6 · música dentro de las limitaciones */
-.rl-marco{fill:rgba(93,123,182,.08);stroke:var(--azul);stroke-width:2.2;stroke-dasharray:7 5}
-.rl-marco-t{font:600 11.5px var(--sans);fill:var(--azul-txt)}
-.rl-melo{fill:none;stroke:var(--naranja);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;animation:rlDibuja 2.6s .3s ease-in-out forwards}
-.rl-melo-n{fill:var(--naranja);opacity:0;animation:rlPopIn .35s ease forwards;animation-delay:calc(.35s + var(--k)*.46s);transform-box:fill-box;transform-origin:center}
-@keyframes rlPopIn{0%{opacity:0;transform:scale(.2)}70%{opacity:1;transform:scale(1.35)}100%{opacity:1;transform:scale(1)}}
-
 /* 7 · cantar mientras tocamos */
 .rl-perfil{fill:none;stroke:var(--tinta);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .rl-onda-voz{fill:none;stroke:var(--azul-txt);stroke-width:2.6;stroke-linecap:round;animation:rlOnda 1.6s ease-in-out infinite;animation-delay:calc(var(--k)*.22s)}
 @keyframes rlOnda{0%,100%{opacity:.2}40%{opacity:1}}
-.rl-guit-cuerpo{fill:#3A4F7A;stroke:var(--azul);stroke-width:2}
+.rl-guit-cuerpo{fill:#3A4F7A;stroke:var(--azul);stroke-width:2.4;stroke-linejoin:round}
+.rl-mastil{fill:#8a6a4a;stroke:#C9A27A;stroke-width:1.2}.rl-traste-g{stroke:#e0cba8;stroke-width:1}
+.rl-pala{fill:#6b5038;stroke:#C9A27A;stroke-width:1.2;stroke-linejoin:round}.rl-clavija{fill:#C9A27A}
+.rl-guit-roseta{fill:none;stroke:var(--azul-txt);stroke-width:1.4;opacity:.7}.rl-puente{fill:#16213A;stroke:#C9A27A;stroke-width:1}
 .rl-guit-boca{fill:#16213A}
 .rl-guit-mango{stroke:#C9A27A;stroke-width:7;stroke-linecap:round}
-.rl-guit-cuerdas line{stroke:var(--tinta);stroke-width:.8;opacity:.75}
-.rl-guit{animation:rlTiembla .35s ease-in-out infinite alternate;transform-origin:236px 64px}
-@keyframes rlTiembla{to{transform:rotate(1.2deg)}}
+.rl-guit-cuerdas line{stroke:var(--tinta);stroke-width:.7;opacity:.8}
+.rl-guit-cuerdas{animation:rlVibraC .12s linear infinite alternate}
+@keyframes rlVibraC{to{transform:translateX(.6px)}}
 .rl-une{fill:none;stroke:var(--naranja);stroke-width:2.4;stroke-dasharray:4 6;stroke-linecap:round;animation:rlCorre 1s linear infinite}
 @keyframes rlCorre{to{stroke-dashoffset:-20}}
 .rl-notita ellipse{fill:var(--naranja)}.rl-notita line{stroke:var(--naranja);stroke-width:1.8}
 .rl-notita{animation:rlFlota 2.4s ease-in-out infinite;animation-delay:calc(var(--k)*.4s)}
 @keyframes rlFlota{0%,100%{transform:translateY(2px)}50%{transform:translateY(-4px)}}
-
-/* 8 · melodía cantable */
-.rl-voz-linea{fill:none;stroke:var(--azul-txt);stroke-width:3;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400;animation:rlDibuja 2.6s .4s linear forwards}
-.rl-voz-linea.fija{stroke:var(--azul-txt);animation-duration:2s}
-.rl-cabezal{fill:var(--naranja);opacity:.7;animation:rlBarre 2.6s .4s linear forwards}
-@keyframes rlBarre{to{transform:translateX(286px);opacity:0}}
 
 /* 9 · no lo pases por alto */
 .rl-sendero{stroke:#4a4c53;stroke-width:3;stroke-linecap:round}
@@ -2023,18 +2021,6 @@ body.hay-grande #consulta,body.hay-grande .barra,body.hay-grande #panel-video{vi
 .rl-esquiva{fill:none;stroke:#77787d;stroke-width:2.4;stroke-dasharray:5 6;stroke-linecap:round}
 .rl-tacha path{stroke:#E2643A;stroke-width:4;stroke-linecap:round;stroke-dasharray:40;stroke-dashoffset:40;animation:rlDibuja .35s .9s ease forwards}
 .rl-va{fill:var(--azul-txt)}
-
-/* 10 · aunque… */
-.rl-tag rect{fill:#24262c;stroke:#5a5b61;stroke-width:1.4}
-.rl-tag text{font:600 13px var(--sans);fill:#9DA2AC;text-anchor:middle}
-.rl-tag{opacity:0;animation:rlEntra .4s ease forwards;animation-delay:calc(.2s + var(--k)*.9s)}
-.rl-voz-imperf{fill:none;stroke:var(--naranja);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:520;stroke-dashoffset:520;animation:rlDibuja 1.6s 2.6s ease forwards}
-.rl-igual{font:700 13px var(--sans);fill:var(--naranja);text-anchor:end;opacity:0;animation:rlAparece .4s 3.8s forwards}
-
-/* 11 · no importa si es igual */
-.rl-sincro{stroke:#5a5b61;stroke-width:1.2;stroke-dasharray:3 4;opacity:0;animation:rlAparece .3s ease forwards;animation-delay:calc(.3s + var(--k)*.28s)}
-.rl-pt-voz{fill:var(--azul-txt);opacity:0;animation:rlAparece .25s ease forwards;animation-delay:calc(.3s + var(--k)*.28s)}
-.rl-pt-gui{fill:var(--naranja);opacity:0;animation:rlAparece .25s ease forwards;animation-delay:calc(.3s + var(--k)*.28s)}
 
 /* 12 · tu idea de melodía */
 .rl-nube path{fill:#22304A;stroke:var(--azul);stroke-width:2}
@@ -2051,11 +2037,6 @@ body.hay-grande #consulta,body.hay-grande .barra,body.hay-grande #panel-video{vi
 .rl-canta{fill:none;stroke:var(--naranja);stroke-width:2.8;stroke-linecap:round;animation:rlCantaOnda 1.4s ease-in-out infinite;animation-delay:calc(var(--k)*.3s)}
 @keyframes rlCantaOnda{0%,100%{opacity:.25;transform:translateY(3px)}50%{opacity:1;transform:translateY(-3px)}}
 .rl-musico{opacity:0;animation:rlEntra .4s ease forwards;animation-delay:calc(.2s + var(--k)*.45s)}
-
-/* 14 · sonidos y gruñidos */
-.rl-garabato{fill:none;stroke:var(--azul-txt);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:460;stroke-dashoffset:460;animation:rlDibuja 1.8s .2s ease forwards}
-.rl-sonido{font:italic 700 17px var(--display);fill:var(--naranja);text-anchor:middle;opacity:0;animation:rlSube 2.8s ease-out infinite;animation-delay:calc(.6s + var(--k)*.55s)}
-@keyframes rlSube{0%{opacity:0;transform:translateY(12px)}20%,60%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 
 /* 15 · de las entrañas */
 .rl-cuerpo{fill:#22304A;stroke:var(--azul);stroke-width:2.2;stroke-linejoin:round}
