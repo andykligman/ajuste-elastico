@@ -742,7 +742,7 @@ function relacionar(key, resumen, nombreArch, pasos, alumnos, codigoFijo) {
     '{"codigo": "código del alumno o null", "tareas": [{"texto": "...", "paso": "id o null"}], "pasos": ["id", ...], "consejos": [{"paso": "id o null", "situacion": "...", "consejo": "..."}]}',
     'Reglas:',
     '- codigo: identificá al alumno por el nombre del archivo y la lista. Si dudás entre dos, null.',
-    '- tareas: una por cada ejercicio de «Para la semana que viene» (o la sección de tareas que tenga), en el mismo orden. "texto" es la tarea tal cual está en el resumen, sin el número del principio y sin cambiar palabras (podés sacar asteriscos sueltos que no cierren). "paso": el id del paso del aula donde se trabaja eso, solo si coincide claramente con su consigna; si es una variante o algo que el aula no tiene, null. Si la sección empieza con una frase general (cambio de módulo, algo en stand by) va como primera tarea con paso null.',
+    '- tareas: una por cada ejercicio de «Para la semana que viene» (o la sección de tareas que tenga), en el mismo orden. "texto" es la tarea tal cual está en el resumen, sin el número del principio y sin cambiar palabras (podés sacar asteriscos sueltos que no cierren). "paso": el id del paso del aula donde se trabaja eso, solo si coincide claramente con su consigna; si la tarea abarca un bloque de pasos del mismo tema (por ejemplo el video y las ejercitaciones de «Cromáticos ascendentes»), el PRIMER paso de ese bloque; si es una variante o algo que el aula no tiene, null. Si la sección empieza con una frase general (cambio de módulo, algo en stand by) va como primera tarea con paso null.',
     '- pasos: ids de pasos del catálogo que por lo que dice el resumen el alumno ya tiene resueltos (lo dejó atrás, ya lo domina, pasa a lo siguiente). No pongas los que ya figuran como hechos ni los que son tarea para la semana. Si no hay evidencia clara, lista vacía.',
     '- consejos: como mucho 2 explicaciones de Andy (de «Problemas y devoluciones» o «Ideas para llevarse») que servirían a OTROS alumnos en un paso del aula. Cortas, en sus palabras, voseo. Si no hay, lista vacía.',
   ].join('\n');
@@ -759,10 +759,29 @@ function relacionar(key, resumen, nombreArch, pasos, alumnos, codigoFijo) {
   const al = alumnos.find(a => a.codigo === (codigoFijo || j.codigo));
   return {
     codigo: al ? al.codigo : null,
-    tareas: (j.tareas || []).filter(t => t && t.texto).map(t => ({ texto: String(t.texto).trim(), paso: existe(t.paso) ? t.paso : null })),
+    tareas: (j.tareas || []).filter(t => t && t.texto).map(t => { const texto = String(t.texto).trim(); return { texto, paso: existe(t.paso) ? t.paso : pasoPorTexto(texto, pasos) }; }),
     pasos: (j.pasos || []).filter(id => existe(id) && !(al && al.prog[id] && al.prog[id].hecho)),
     consejos: (j.consejos || []).map(x => ({ paso: existe(x.paso) ? x.paso : '', situacion: x.situacion || '', consejo: x.consejo || '' })).filter(x => x.consejo),
   };
+}
+
+/* Si la IA dejó una tarea sin paso, lo busco por el nombre (no gasta tokens):
+   1) el título en negrita de la tarea («Cromáticos ascendentes» → primer paso del bloque,
+   «Cromáticos ascendentes: mirar el video»); 2) un título del aula citado entre «…»; 3) el nombre de un bloque que aparezca en el texto.
+   Las frases sin título en negrita (cambio de módulo, etc.) quedan sin paso. */
+function pasoPorTexto(texto, pasos) {
+  const norm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9#]+/g, ' ').trim();
+  const titulo = (String(texto).match(/^\*\*(.+?)\*\*/) || [])[1];
+  if (!titulo) return null;
+  const t = norm(titulo.replace(/\s*\(opcional\)\s*/i, '').replace(/[.:]\s*$/, ''));
+  const bloque = p => norm(String(p.titulo).split(':')[0]);
+  let p = pasos.find(p => norm(p.titulo) === t) || pasos.find(p => bloque(p) === t);
+  if (p) return p.id;
+  const citados = (String(texto).match(/«([^»]+)»/g) || []).map(x => norm(x.slice(1, -1)));
+  for (const c of citados) { p = pasos.find(p => norm(p.titulo) === c); if (p) return p.id; }
+  const tx = norm(texto);
+  p = pasos.filter(p => bloque(p).length > 8 && tx.indexOf(bloque(p)) >= 0).sort((a, b) => bloque(b).length - bloque(a).length)[0];
+  return p ? p.id : null;
 }
 
 /* =====================================================================
