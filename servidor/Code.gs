@@ -412,7 +412,7 @@ function unirPasos(actual, cambios) {
    - los pasos que en la clase quedaron hechos, para que el alumno los marque si quiere;
    - consejos que podrían sumarse al aula, que quedan como propuesta para Andy (nunca van solos al aula).
    El resumen queda como borrador en el panel: lo publicás con un toque (si editaste el Doc, se publica lo editado).
-   Corre cada hora, de 10 a 20:30. Instalación (una vez): Propiedades del script → ANTHROPIC_API_KEY y ejecutar `instalarRevisionClases`.
+   Corre cada 15 minutos, de 10 a 23:30. Instalación (una vez): Propiedades del script → ANTHROPIC_API_KEY y ejecutar `instalarRevisionClases`.
    Para probar con los últimos resúmenes sin esperar: `probarRevisionClases`.
    ===================================================================== */
 const CARPETA_RESUMENES = '1RvyO8DVeurj2Nasp4okHhR2TvfQnR7hZ';
@@ -539,26 +539,28 @@ function resolverPropuesta(id, decision) {
 /* ----- Revisión automática ----- */
 function instalarRevisionClases() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'revisarClases').forEach(t => ScriptApp.deleteTrigger(t));
-  // cada hora; revisarClases solo trabaja de 10 a 20:30 (hora de Buenos Aires).
+  // cada 15 minutos; revisarClases solo trabaja de 10 a 23:30 (hora de Buenos Aires).
   // Mirar la carpeta no gasta tokens: solo se usa la API cuando hay un resumen nuevo.
-  ScriptApp.newTrigger('revisarClases').timeBased().everyHours(1).create();
+  ScriptApp.newTrigger('revisarClases').timeBased().everyMinutes(15).create();
   // los resúmenes que ya estaban quedan como vistos (para traer algunos viejos: probarRevisionClases)
   const it = DriveApp.getFolderById(CARPETA_RESUMENES).getFiles(), vistas = [];
   while (it.hasNext()) vistas.push(it.next().getId());
   PropertiesService.getScriptProperties().setProperty('CLASES_VISTAS', JSON.stringify(vistas.slice(-400)));
   hojaCon(HOJA_CLASES, CLASE_COLS); hojaCon(HOJA_PROPUESTAS, PROP_COLS);
-  Logger.log('Listo: cada hora, de 10 a 20:30, reviso los resúmenes nuevos. Había ' + vistas.length + ' y los dejé como vistos.');
+  Logger.log('Listo: cada 15 minutos, de 10 a 23:30, reviso los resúmenes nuevos. Había ' + vistas.length + ' y los dejé como vistos.');
 }
 function probarRevisionClases() { revisarClases(3, true); }
 
 function revisarClases(cuantas, forzar) {
   if (typeof cuantas !== 'number') cuantas = 0;   // el disparador automático pasa un evento, no un número
   const hhmm = Number(Utilities.formatDate(new Date(), ZONA, 'HHmm'));
-  if (!forzar && (hhmm < 1000 || hhmm > 2030)) return;   // solo de 10 a 20:30
+  if (!forzar && (hhmm < 1000 || hhmm > 2330)) return;   // solo de 10 a 23:30 (así entra la última clase del día)
   const props = PropertiesService.getScriptProperties();
   const key = props.getProperty('ANTHROPIC_API_KEY');
   if (!key) throw new Error('Falta la propiedad ANTHROPIC_API_KEY');
   const vistas = JSON.parse(props.getProperty('CLASES_VISTAS') || '[]');
+  // intentos fallidos por resumen: a los 3 se deja de intentar (para no gastar tokens en loop)
+  const intentos = JSON.parse(props.getProperty('CLASES_INTENTOS') || '{}'), errores = [];
   const it = DriveApp.getFolderById(CARPETA_RESUMENES).getFiles(), nuevas = [];
   while (it.hasNext()) {
     const f = it.next();
@@ -568,6 +570,12 @@ function revisarClases(cuantas, forzar) {
     nuevas.push(f);
   }
   nuevas.sort((a, b) => b.getDateCreated() - a.getDateCreated());
+  // los que ya tienen fila en la hoja (cargados a mano) no se vuelven a mandar a la API
+  if (!forzar && nuevas.length) {
+    const yaCargadas = leerClases().map(c => c.doc);
+    for (let i = nuevas.length - 1; i >= 0; i--) if (yaCargadas.indexOf(nuevas[i].getId()) >= 0) { vistas.push(nuevas[i].getId()); nuevas.splice(i, 1); }
+    if (!nuevas.length) { props.setProperty('CLASES_VISTAS', JSON.stringify(vistas.slice(-400))); return; }
+  }
   const lote = nuevas.slice(0, cuantas || 6);
   if (!lote.length) return;
   const pasos = JSON.parse(UrlFetchApp.fetch(URL_PASOS).getContentText());
@@ -597,11 +605,23 @@ function revisarClases(cuantas, forzar) {
       }
       aviso.push(c.nombre + (c.estado === 'publicada' ? ' (ya publicada)' : ''));
       if (vistas.indexOf(f.getId()) < 0) vistas.push(f.getId());
-    } catch (e) { Logger.log('Error con ' + f.getName() + ': ' + e); }
+      delete intentos[f.getId()];
+    } catch (e) {
+      Logger.log('Error con ' + f.getName() + ': ' + e);
+      intentos[f.getId()] = (intentos[f.getId()] || 0) + 1;
+      if (intentos[f.getId()] >= 3) {
+        if (vistas.indexOf(f.getId()) < 0) vistas.push(f.getId());
+        delete intentos[f.getId()];
+        errores.push(f.getName() + ' (' + String(e).slice(0, 150) + ')');
+      }
+    }
   });
   props.setProperty('CLASES_VISTAS', JSON.stringify(vistas.slice(-400)));
-  if (AVISAR_POR_MAIL && aviso.length) MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Aula AE: clases para revisar',
-    'Ya están en el panel:\n\n' + aviso.map(n => '- ' + n).join('\n') + '\n\n' + ORIGENES[0] + '/?admin');
+  props.setProperty('CLASES_INTENTOS', JSON.stringify(intentos));
+  if (AVISAR_POR_MAIL && (aviso.length || errores.length)) MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Aula AE: clases para revisar',
+    (aviso.length ? 'Ya están en el panel:\n\n' + aviso.map(n => '- ' + n).join('\n') + '\n\n' : '')
+    + (errores.length ? 'No pude pasar al aula estos resúmenes (lo intenté 3 veces, ya no lo reintento). Cargalos a mano o avisale a Claude:\n\n' + errores.map(n => '- ' + n).join('\n') + '\n\n' : '')
+    + ORIGENES[0] + '/?admin');
 }
 
 /* ----- Mail con el resumen al alumno (al publicar) -----
