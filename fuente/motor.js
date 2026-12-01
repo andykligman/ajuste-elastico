@@ -48,32 +48,9 @@ function diasDesde(fecha) {
 }
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
+/* Sin número de clase ni «Vas bien / Hay que meterle» (Andy lo pidió sacar, nov 2026): solo queda la pausa. */
 function estado(st) {
-  const col = clamp((st.nivel || 2) - 1, 0, 2);
-  const k = Math.min((st.clase || 0) + 1, MAX_K);
-  const R = requeridos(k, col).filter(id => pasoHabilitado(st, id));
-  const faltan = R.filter(id => !hecho(st, id));
-  // Avance medido sobre lo nuevo de esta clase más lo que haya quedado pendiente de antes.
-  // Algo tildado como "me cuesta" cuenta como medio paso.
-  const previos = new Set(requeridos(k - 1, col).filter(id => pasoHabilitado(st, id)));
-  const foco = R.filter(id => !previos.has(id) || !hecho(st, id));
-  const peso = id => hecho(st, id) ? 1 : tocado(st, id) ? 0.5 : 0;
-  const frac = foco.length ? foco.reduce((s, id) => s + peso(id), 0) / foco.length : 1;
-  const pre = k === 1;
-  const d = diasDesde(pre ? st.inicio : (st.claseFecha || st.inicio));
-  // Cuánto se espera tener hecho a esta altura (0 a 1).
-  // Pre-sincrónico: libre los 2 primeros días, completo al día 10.
-  // Entre clases: libre el primer día, completo al día 6.
-  const esperadoAhora = pre ? clamp((d - 2) / 8, 0, 1) : clamp((d - 1) / 5, 0, 1);
-  let tipo;
-  if (k === MAX_K && faltan.length === 0) tipo = 'm2';
-  else if (st.pausa) tipo = 'pausa';
-  else if (faltan.length === 0) {
-    const idealOk = requeridos(k, 2).every(id => hecho(st, id));
-    tipo = (col < 2 && idealOk) || (k < MAX_K && requeridos(k + 1, col).some(id => hecho(st, id) && !R.includes(id))) ? 'adelantado' : 'bien';
-  } else if (frac + 0.15 < esperadoAhora || esperadoAhora >= 1) tipo = 'meterle';
-  else tipo = 'bien';
-  return { k, col, R, faltan, frac, d, esperadoAhora, tipo, pre };
+  return { tipo: st.pausa ? 'pausa' : 'normal' };
 }
 
 /* Recomendaciones: el primero es el recomendado, el resto son alternativas */
@@ -81,11 +58,9 @@ function recomendaciones(st, n = 3) {
   const e = estado(st);
   const out = []; const ya = new Set();
   const push = (id, motivo) => { if (!ya.has(id) && PASO[id] && pasoHabilitado(st, id)) { ya.add(id); out.push({ id, motivo }); } };
-  e.R.filter(id => st.prog[id]?.como === 'cuesta').forEach(id => push(id, 'seguir'));
-  e.faltan.forEach(id => push(id, 'falta'));
-  if (out.length < n) requeridos(e.k, 2).filter(id => !hecho(st, id)).forEach(id => push(id, 'extra'));
-  if (out.length < n && e.k < MAX_K) requeridos(e.k + 1, e.col).filter(id => !hecho(st, id)).forEach(id => push(id, 'extra'));
-  if (out.length < n) ORDEN.filter(id => !hecho(st, id) && !PASO[id].opcional).forEach(id => push(id, 'extra'));
+  // primero lo que marcó que le cuesta, después lo que sigue en orden
+  ORDEN.filter(id => st.prog[id]?.como === 'cuesta').forEach(id => push(id, 'seguir'));
+  ORDEN.filter(id => !hecho(st, id) && !PASO[id].opcional).forEach(id => push(id, 'falta'));
   return { e, lista: out.slice(0, n) };
 }
 
@@ -118,7 +93,7 @@ function mensajeWhatsApp(st, link, pasoVideo) {
     const p = PASO[r.id];
     txt += `${r.motivo === 'seguir' ? 'Seguimos con' : 'Lo que sigue'}: ${p.titulo}\n${limpio(p.detalle)}`;
     if (p.entrega) txt += `\n\nCuando lo tengas, mandame ${p.envia || 'el ' + p.entrega} ${p.entrega === 'audio' ? '🎧' : '📹'}`;
-  } else txt += e.k >= MAX_K ? 'Ya tenés todo lo del módulo 1 🙌' : `Ya tenés todo lo que hace falta para la clase ${e.k} 🙌`;
+  } else txt += 'Ya tenés todo lo que hay por ahora 🙌';
   if (st.nota) txt += '\n\n' + st.nota;
   if (link) txt += `\n\nEn el aula tenés el paso con el video: ${link}`;
   return txt;

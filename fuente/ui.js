@@ -494,7 +494,7 @@ async function abrirAdmin() {
   else { const r = $('#detResto'); if (r) { r.innerHTML = restoHTML(LISTA.find(a => a.codigo === elegido)); enlazarAdmin(); } }
 }
 
-const ORDEN_TIPO = { meterle: 0, bien: 1, adelantado: 2, pausa: 3, m2: 4 };
+const ORDEN_TIPO = { normal: 0, pausa: 1 };
 let videoSel = null;   // 'paso:índice' del video que se está mirando en el panel
 
 function todosLosVideos(a) {
@@ -630,8 +630,8 @@ function inicioAdmHTML() {
           const nvid = videosNuevos(a);
           const ps = PROGRAMA.pasos.filter(p => !p.soloLlamada && !p.opcional), h = ps.filter(p => a.prog[p.id]?.hecho).length;
           return `<button class="alumno-card t-${e.tipo}" data-elegir="${esc(a.codigo)}" data-nombre="${esc(sinTildes(a.nombre))}" ${buscaAdm && !sinTildes(a.nombre).includes(sinTildes(buscaAdm)) ? 'hidden' : ''}>
-            <span class="ac-cab"><strong>${esc(a.nombre)}</strong><span class="estado-chip t-${e.tipo}">${etiquetaAdmin(e)}</span></span>
-            <span class="ac-datos"><span>${a.clase || 0}/${TOTAL_ENCUENTROS} clases</span><span>Nivel ${a.nivel}</span><span class="suave">${a.act ? haceTanto(a.act) : 'sin movimiento'}</span></span>
+            <span class="ac-cab"><strong>${esc(a.nombre)}</strong>${e.tipo === 'pausa' ? `<span class="estado-chip t-pausa">${etiquetaAdmin(e)}</span>` : ''}</span>
+            <span class="ac-datos"><span>Nivel ${a.nivel}</span><span class="suave">${a.act ? haceTanto(a.act) : 'sin movimiento'}</span></span>
             <span class="ac-barra"><i style="width:${ps.length ? Math.round(h / ps.length * 100) : 0}%"></i></span>
             ${a.ajustar || nvid || nprob ? `<span class="ac-marcas">${a.ajustar ? `<span class="marca-ajustar">Nuevo: ajustá nivel y fecha</span>` : ''}${nvid ? `<span class="marca-video">${nvid === 1 ? '1 video nuevo' : nvid + ' videos nuevos'}</span>` : ''}${nprob ? `<span class="marca-prob">Le cuesta${nprob > 1 ? 'n ' + nprob + ' pasos' : ' 1 paso'}</span>` : ''}</span>` : ''}
           </button>`; }).join('')}</div></div>`).join('') || '<p class="suave">Todavía no hay alumnos.</p>'}
@@ -692,9 +692,8 @@ function nuevoHTML() {
 function alumnoAdmHTML(a) {
   const e = estado(a);
   return `<div class="adm-top"><button class="link volver-adm" data-adm="volver">← Todos los alumnos</button><button class="secundario" data-adm="ver">Ver su aula</button></div>
-  <div class="det-cab"><h2>${esc(a.nombre)}</h2><span class="estado-chip t-${e.tipo}">${etiquetaAdmin(e)}</span></div>
+  <div class="det-cab"><h2>${esc(a.nombre)}</h2>${e.tipo === 'pausa' ? `<span class="estado-chip t-pausa">${etiquetaAdmin(e)}</span>` : ''}</div>
   ${a.ajustar ? `<div class="aviso-ajustar"><p><strong>Se registró solo con el link.</strong> Ajustale el nivel y la fecha de la llamada de bienvenida (abajo).</p><button class="secundario" data-adm="ajustado">Ya está</button></div>` : ''}
-  <p class="suave">${esc(bajadaEstado(a, e))} ${e.pre ? `Lleva ${e.d} días desde la llamada.` : a.claseFecha ? `Tuvo la clase ${a.clase} ${haceTanto(a.claseFecha)}.` : ''}</p>
   ${(() => { const P = PROPUESTAS.filter(p => p.codigo === a.codigo), B = BORRADORES.filter(c => c.codigo === a.codigo);
     return P.length + B.length ? `<div id="propAlumno">${secAdm('prop-alumno', `${ICONO_ADM.clase}Resúmenes de clase <span class="cuenta">${P.length + B.length}</span>`, propuestasHTML(P, B, false), 'panel-prop')}</div>` : ''; })()}
   ${secAdm('videos', `${ICONO_ADM.video}Videos y mensaje${videosNuevos(a) ? ` <span class="cuenta">${videosNuevos(a)}</span>` : ''}`, `<section class="revision" id="revision">${revisionHTML(a)}</section>`)}
@@ -834,8 +833,7 @@ function restoHTML(a) {
   const mSel = avModAdm[a.codigo] ?? (() => { const f = PROGRAMA.pasos.find(p => !a.prog[p.id]?.hecho && !p.opcional); return f ? MODULO_DE[f.etapa] : 0; })();
   const pasosM = pasosDelModulo(mSel).filter(p => !p.soloLlamada), seps = separadoresPasos(pasosM, mSel);
   const hechos = m => { const ps = pasosDelModulo(m).filter(p => !p.soloLlamada); return [ps.filter(p => a.prog[p.id]?.hecho).length, ps.length]; };
-  return `${secAdm('clases', `Clases y avance <span class="suave chico">${a.clase || 0} de ${TOTAL_ENCUENTROS} clases</span>`, `<div class="av-cab">
-      <span class="contador" title="Clases que ya tuvo"><button data-clase="${Math.max(0, (a.clase || 0) - 1)}" aria-label="Una clase menos" ${a.clase > 0 ? '' : 'disabled'}>−</button><b>${a.clase || 0}<small> de ${TOTAL_ENCUENTROS} clases</small></b><button data-clase="${Math.min(TOTAL_ENCUENTROS, (a.clase || 0) + 1)}" aria-label="Una clase más" ${(a.clase || 0) < TOTAL_ENCUENTROS ? '' : 'disabled'}>+</button></span>
+  return `${secAdm('clases', 'Avance', `<div class="av-cab">
       <span class="nivel-chip" title="Nivel (el alumno no lo ve)"><button data-nivel="${Math.max(1, a.nivel - 1)}" aria-label="Bajar nivel" ${a.nivel > 1 ? '' : 'disabled'}>‹</button>Nivel ${a.nivel}<button data-nivel="${Math.min(3, a.nivel + 1)}" aria-label="Subir nivel" ${a.nivel < 3 ? '' : 'disabled'}>›</button></span>
     </div>
     <div class="av-tabs" role="tablist">${MODULOS.map(m => { const [h, t] = hechos(m.n); return `<button role="tab" class="av-tab ${m.n === mSel ? 'sel' : ''} ${h === t && t ? 'completo' : ''}" style="--mc:${m.color}" data-av-mod="${m.n}" aria-selected="${m.n === mSel}"><b>M${m.n}</b><small>${h}/${t}</small><i style="--p:${t ? h / t : 0}"></i></button>`; }).join('')}</div>
@@ -845,8 +843,7 @@ function restoHTML(a) {
         return `${sp && sp.tit ? `<div class="av-grupo">${esc(sp.tit)}</div>` : sp ? '<div class="av-grupo-linea"></div>' : ''}<button class="av-paso ${ok ? 'ok como-' + (pr.como || 'listo') : ''}" data-adm-tilde="${p.id}" aria-pressed="${ok}"><i aria-hidden="true">${ok ? '✓' : ''}</i><span>${esc(p.titulo)}</span>${ok && pr.envio ? '<em title="Mandó video">🎥</em>' : ''}</button>`; }).join('')}
     </div>
     <details class="av-mas"><summary>Fechas, pausa y mail</summary>
-      <div class="aj-fila"><label>Fecha de la última clase<input type="date" data-campo="claseFecha" value="${esc(a.claseFecha || '')}"></label>
-      <label>Fecha de la llamada<input type="date" data-campo="inicio" value="${esc(a.inicio || '')}"></label></div>
+      <div class="aj-fila"><label>Fecha de la llamada<input type="date" data-campo="inicio" value="${esc(a.inicio || '')}"></label></div>
       <label class="check"><input type="checkbox" data-campo="pausa" ${a.pausa ? 'checked' : ''}> En pausa (sin apuro, por ejemplo si se demora el pago)</label>
       <label class="check"><input type="checkbox" data-campo="sinMail" ${a.sinMail ? 'checked' : ''}> No mandarle el resumen de clase por mail (le llega solo al aula)</label>
     </details>`)}
@@ -1004,7 +1001,6 @@ function enlazarAdmin() {
       a.modulos = [...hab].sort().join('') || '-';   // '-' = ninguno habilitado
       guardarAdm(a); refrescarMensaje(a);
     }
-    else if (d.clase) { a.clase = +d.clase; if (a.clase > 0 && !a.claseFecha) a.claseFecha = hoyISO(); guardarAdm(a); }
     else if (d.avMod !== undefined && a) { avModAdm[a.codigo] = +d.avMod; $('#detResto').innerHTML = restoHTML(a); }
     else if (d.modTilde !== undefined && a) { marcarModulo(a.prog, +d.modTilde); guardarAdm(a); }
     else if (d.extraTilde) { const x = (a.extras || []).find(y => y.id === d.extraTilde); if (x) { x.hecho = !x.hecho; guardarAdm(a); refrescarMensaje(a); } }

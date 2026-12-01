@@ -23,36 +23,15 @@ const ytT = url => { const m = String(url || '').match(/[?&](?:t|start)=(\d+)/);
 const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 function titularEstado(e) {
-  return { bien: 'Vas bien', meterle: 'Hay que meterle un poco', adelantado: 'Vas adelantado', pausa: 'Sin apuro', m2: 'Ya estás en el módulo 2' }[e.tipo];
+  return e.tipo === 'pausa' ? 'Sin apuro' : '';
 }
 function etiquetaAdmin(e) {
-  return { bien: 'Va bien', meterle: 'Hay que meterle', adelantado: 'Adelantado', pausa: 'En pausa', m2: 'En módulo 2' }[e.tipo];
+  return e.tipo === 'pausa' ? 'En pausa' : '';
 }
 function bajadaEstado(st, e) {
-  const proxima = e.k <= 4 ? `la clase ${e.k}` : 'lo que sigue';
-  const nombres = ids => ids.slice(0, 3).map(id => PASO[id].titulo.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' y $1');
-  if (e.tipo === 'm2') return 'Terminaste el módulo 1. El resto del módulo 2 lo seguimos por WhatsApp mientras se suma al mapa.';
-  if (e.tipo === 'pausa') return 'Dejé tu aula en pausa. Avanzá cuando puedas, sin presión.';
-  if (e.tipo === 'meterle') return `Para ${proxima} conviene tener: ${nombres(e.faltan)}${e.faltan.length > 3 ? ', entre otras' : ''}.`;
-  if (e.tipo === 'adelantado') return `Ya tenés lo necesario para ${proxima}. Si tenés ganas, podés seguir con lo que viene.`;
-  if (e.faltan.length === 0) return `Ya tenés lo necesario para ${proxima}.`;
-  return `Para ${proxima} te ${e.faltan.length === 1 ? 'queda' : 'quedan'} ${e.faltan.length} ${e.faltan.length === 1 ? 'paso' : 'pasos'}.`;
+  return e.tipo === 'pausa' ? 'Dejé tu aula en pausa. Avanzá cuando puedas, sin presión.' : '';
 }
 
-function tiraClases(st, e, animar) {
-  const p = posicion(st);
-  const tramos = ['Clase 1', 'Clase 2', 'Clase 3', 'Clase 4', 'Módulo 2'];
-  return `<ol class="tira ${animar && !reduceMotion ? 'animar' : ''}" aria-label="Tu camino en el módulo">
-    ${tramos.map((t, i) => {
-      const n = i + 1, lleno = clamp(p - i, 0, 1), tuvo = n <= (st.clase || 0) && n <= 4, prox = n === e.k;
-      return `<li class="tramo ${tuvo ? 'tuvo' : prox ? 'prox' : ''} ${prox && e.tipo === 'meterle' ? 'meterle' : ''}">
-        <span class="barra-tramo"><span style="--lleno:${lleno}"></span></span>
-        <span class="tramo-txt">${tuvo ? ICONO.check : ''}${t}</span>
-        ${prox && e.tipo !== 'm2' ? '<span class="tramo-sub">próxima</span>' : ''}
-      </li>`;
-    }).join('')}
-  </ol>`;
-}
 
 /* Texto con formato mínimo. Los links a YouTube se vuelven botones que mueven el video de al lado. */
 function linkHTML(texto, url) {
@@ -1460,11 +1439,7 @@ function vistaHTML(st, e, animar) {
   return `<header class="hero">
       <p class="hero-prog">${esc(PROGRAMA.programa)}${st.standard ? `<span>Tu standard: ${esc(st.standard)}</span>` : ''}<span class="hero-botones">${esLlamada ? '' : `<button class="boton-mapa" data-accion="intro">${ICONO.idea}Cómo funciona</button>`}<button class="boton-mapa" data-accion="mapa">${ICONO_MAPA}<span>Ver el mapa</span></button>${(st.clases || []).length && !esLlamada ? `<button class="boton-mapa" data-accion="clases">${ICONO_CLASES}<span>Resúmenes de clase</span>${hayClaseNueva(st) ? '<i class="punto-nuevo" aria-label="Nuevo"></i>' : ''}</button>` : ''}</span></p>
       <h1>${esLlamada ? (typeof QUIEN !== 'undefined' && QUIEN ? `Hola, ${esc(QUIEN.nombre.split(' ')[0])}!` : 'Hola!') : `Hola, ${esc(st.nombre.split(' ')[0])}`}</h1>
-      ${esLlamada ? '' : `<div class="estado estado-${e.tipo}"><strong>${titularEstado(e)}</strong><span>${esc(bajadaEstado(st, e))}</span></div>
-      ${modo === 'alumno' ? '' : tiraClases(st, e, animar)}`}
-      ${esLlamada || modo === 'alumno' ? '' : e.k <= 4 && !e.faltan.length ? `<div class="pregunta-clase" id="claseHecha"><p><strong>¿Ya tuvimos la clase ${e.k}?</strong>Ya tenés todo lo que se esperaba para esa clase. Si ya la tuviste, marcala así se te abre lo que sigue.</p>
-          <div class="fila-botones"><button class="primario" data-accion="clase-ok">Sí, ya la tuve</button><button class="secundario" data-accion="clase-no">Todavía no</button></div></div>`
-        : e.k <= 4 && !esLlamada ? `<div class="clase-hecha" id="claseHecha"><button class="link suave" data-accion="clase">Ya tuve la clase ${e.k}</button>${st.clase > 0 ? `<button class="link suave" data-accion="deshacer-clase">Todavía no tuve la clase ${st.clase}</button>` : ''}</div>` : ''}
+      ${!esLlamada && e.tipo === 'pausa' ? `<div class="estado estado-pausa"><strong>${titularEstado(e)}</strong><span>${esc(bajadaEstado(st, e))}</span></div>` : ''}
     </header>
     ${(st.clases || []).length && !esLlamada ? claseHTML(st, clasesOrdenadas(st)[0], true) : ''}
     ${st.nota ? `<blockquote class="nota"><p>${esc(st.nota).replace(/\n/g, '<br>')}</p><cite>Andy</cite></blockquote>` : ''}
@@ -1474,12 +1449,12 @@ function vistaHTML(st, e, animar) {
     ${caminoHTML(st, e)}
     ${esLlamada ? (PASOS_LLAMADA.every(id => hecho(st, id)) ? `<div class="ll-fin"><b>¡Buenísimo!</b><span>Ya estás listo para tu llamada conmigo.</span><span>Escribime un mensaje por WhatsApp y contame qué te pareció todo esto 😉</span>${waLlamada('resp-wa ll-fin-wa')}</div>` : '') : selectorModulosHTML(st, e)}
     ${modo === 'alumno' ? `<p class="salir-pie"><span>${esc(st.nombre)}</span> · <button class="link suave" data-accion="salir">Salir de mi cuenta</button></p>` : ''}
-    ${esLlamada ? '' : barraClaseHTML(st, e)}`;
+`;
 }
 
-// Alumnos de antes (sin módulos asignados): del módulo 2 en adelante se abre después de la clase 4
+// Alumnos de antes (sin módulos asignados): del módulo 2 en adelante se abre cuando ya tocaron algo de ese módulo
 function moduloCerradoPorClase(st, e, m) {
-  if (modo === 'admin-prueba' || m < 2 || !sinModulos(st) || e.k >= 4) return false;
+  if (modo === 'admin-prueba' || m < 2 || !sinModulos(st)) return false;
   return !PROGRAMA.pasos.some(p => MODULO_DE[p.etapa] === m && tocado(st, p.id));
 }
 function pasosDelModulo(m) { return PROGRAMA.pasos.filter(p => MODULO_DE[p.etapa] === m); }
@@ -1752,28 +1727,7 @@ document.addEventListener('click', ev => {
   barraPlegada = true; guardarLS('ae-barra', 'plegada');
   const b = document.querySelector('.barra-clase'); if (b && ST) { const { e } = recomendaciones(ST, 3); b.outerHTML = barraClaseHTML(ST, e) || ''; }
 });
-function barraClaseHTML(st, e) {
-  if (e.tipo === 'm2' || e.k > PROGRAMA.clases) return '';
-  const prev = new Set(requeridos(e.k - 1, e.col));
-  const foco = e.R.filter(id => !prev.has(id) || !hecho(st, id));
-  if (!foco.length) return '';
-  const listos = foco.filter(id => hecho(st, id)).length;
-  const sig = e.faltan.find(id => id !== abierto);
-  const enActual = e.faltan.includes(abierto);
-  const der = !e.faltan.length
-    ? `<span class="bc-listo">${ICONO.check}Ya tenés todo para la clase ${e.k}</span>`
-    : sig ? `<button class="bc-sig" data-abrir="${sig}"><small>${enActual ? 'Después' : 'Sigue'}</small><span>${esc(PASO[sig].titulo)}</span></button>`
-    : `<span class="bc-listo bc-ultimo">Te queda este paso</span>`;
-  if (barraPlegada) return `<nav class="barra-clase plegada" aria-label="Avance para la próxima clase">
-    <button class="bc-solapa" data-plegar="abrir" aria-expanded="false"><strong>Para la clase ${e.k}</strong><span>${listos} de ${foco.length}</span><b aria-hidden="true">▴</b></button>
-  </nav>`;
-  return `<nav class="barra-clase" aria-label="Avance para la próxima clase">
-    <button class="bc-cerrar" data-plegar="cerrar" aria-label="Plegar" aria-expanded="true">▾</button>
-    <div class="bc-izq"><strong>Para la clase ${e.k}</strong><span>${listos} de ${foco.length} listos</span>
-      <span class="bc-puntos" aria-hidden="true">${foco.map(id => `<i class="${hecho(st, id) ? 'ok' : id === abierto ? 'ahora' : ''}"></i>`).join('')}</span></div>
-    ${der}
-  </nav>`;
-}
+function barraClaseHTML() { return ''; }   // la barra «Para la clase N» se sacó junto con el número de clase
 
 /* Botón sutil de consulta por WhatsApp: la primera vez muestra el cartelito, después queda solo el ícono */
 const ICONO_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg>';
@@ -2113,14 +2067,7 @@ function enlazarAlumno() {
       guardarAlumno(); setTimeout(() => { renderAlumno(); if (b.checked) requestAnimationFrame(() => { const s = document.querySelector('.seguir'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }); }, 200);
     } else if (d.extra !== undefined && b.tagName === 'INPUT') {
       const x = ST.extras.find(x => x.id === d.extra); x.hecho = b.checked; guardarAlumno(); setTimeout(() => renderAlumno(), 250);
-    } else if (d.accion === 'clase') {
-      const k = (ST.clase || 0) + 1;
-      $('#claseHecha').innerHTML = `<p>¿Marcás que ya tuviste la clase ${k}?</p><button class="primario" data-accion="clase-ok">Sí, ya la tuve</button> <button class="link" data-accion="clase-no">Todavía no</button>`;
-    } else if (d.accion === 'clase-ok') {
-      ST.clase = (ST.clase || 0) + 1; ST.claseFecha = hoyISO(); guardarAlumno(); abierto = null; renderAlumno(true);
-    } else if (d.accion === 'clase-no') { const c = $('#claseHecha'); if (c && c.classList.contains('pregunta-clase')) c.outerHTML = `<div class="clase-hecha" id="claseHecha"><button class="link suave" data-accion="clase">Ya tuve la clase ${(ST.clase || 0) + 1}</button></div>`; else renderAlumno(); }
-    else if (d.accion === 'deshacer-clase') { ST.clase = Math.max(0, ST.clase - 1); guardarAlumno(); renderAlumno(); }
-    else if (d.accion === 'ver-todo') sinSaltar(() => { verTodo = true; renderAlumno(); });
+    } else if (d.accion === 'ver-todo') sinSaltar(() => { verTodo = true; renderAlumno(); });
     else if (d.accion === 'mapa') abrirMapaZoom();
     else if (d.accion === 'clases') abrirClases();
     else if (d.accion === 'intro') mostrarIntro();
