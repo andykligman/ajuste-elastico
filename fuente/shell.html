@@ -278,7 +278,14 @@ h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.2;margin:0;let
 .ac-cab strong{font-size:17px;line-height:1.25}
 .ac-datos{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px}
 .ac-barra{height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
-.ac-barra i{display:block;height:100%;background:linear-gradient(90deg,#5D7BB6,#E8834F);border-radius:3px}
+.ac-barra i{display:block;height:100%;background:var(--mc,#5D7BB6);border-radius:3px}
+.ac-mod{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;margin-bottom:-4px}
+.ac-mod-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-mod-txt b{color:var(--mc);font-weight:700;margin-right:2px}
+.det-cab .dia-alumno{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--suave,#9aa3b5)}
+.det-cab .dia-alumno select{font:600 15px var(--sans);padding:7px 10px;border-radius:10px;border:1.5px solid var(--linea);background:var(--sup);color:inherit}
+.estado-chip.t-inactivo{background:rgba(255,255,255,.08);color:#b9c0cf}
+.aviso-inactivo{margin:-6px 0 14px}
 .ac-marcas{display:flex;flex-wrap:wrap;gap:6px}
 .ac-marcas>span{margin:0}
 /* ---- Ficha: clases y avance ---- */
