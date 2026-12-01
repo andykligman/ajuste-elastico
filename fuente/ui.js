@@ -633,7 +633,7 @@ function inicioAdmHTML() {
             <span class="ac-cab"><strong>${esc(a.nombre)}</strong>${e.tipo === 'pausa' ? `<span class="estado-chip t-pausa">${etiquetaAdmin(e)}</span>` : ''}</span>
             <span class="ac-datos"><span class="suave">${a.act ? haceTanto(a.act) : 'sin movimiento'}</span></span>
             <span class="ac-barra"><i style="width:${ps.length ? Math.round(h / ps.length * 100) : 0}%"></i></span>
-            ${a.ajustar || nvid || nprob ? `<span class="ac-marcas">${a.ajustar ? `<span class="marca-ajustar">Nuevo: ajustá la fecha</span>` : ''}${nvid ? `<span class="marca-video">${nvid === 1 ? '1 video nuevo' : nvid + ' videos nuevos'}</span>` : ''}${nprob ? `<span class="marca-prob">Le cuesta${nprob > 1 ? 'n ' + nprob + ' pasos' : ' 1 paso'}</span>` : ''}</span>` : ''}
+            ${nvid || nprob ? `<span class="ac-marcas">${nvid ? `<span class="marca-video">${nvid === 1 ? '1 video nuevo' : nvid + ' videos nuevos'}</span>` : ''}${nprob ? `<span class="marca-prob">Le cuesta${nprob > 1 ? 'n ' + nprob + ' pasos' : ' 1 paso'}</span>` : ''}</span>` : ''}
           </button>`; }).join('')}</div></div>`).join('') || '<p class="suave">Todavía no hay alumnos.</p>'}
     </section>`;
 }
@@ -691,7 +691,6 @@ function alumnoAdmHTML(a) {
   const e = estado(a);
   return `<div class="adm-top"><button class="link volver-adm" data-adm="volver">← Todos los alumnos</button><button class="secundario" data-adm="ver">Ver su aula</button></div>
   <div class="det-cab"><h2>${esc(a.nombre)}</h2>${e.tipo === 'pausa' ? `<span class="estado-chip t-pausa">${etiquetaAdmin(e)}</span>` : ''}</div>
-  ${a.ajustar ? `<div class="aviso-ajustar"><p><strong>Se registró solo con el link.</strong> Ajustale la fecha de la llamada de bienvenida (abajo, en «Fechas, pausa y mail»).</p><button class="secundario" data-adm="ajustado">Ya está</button></div>` : ''}
   ${(() => { const P = PROPUESTAS.filter(p => p.codigo === a.codigo), B = BORRADORES.filter(c => c.codigo === a.codigo);
     return P.length + B.length ? `<div id="propAlumno">${secAdm('prop-alumno', `${ICONO_ADM.clase}Resúmenes de clase <span class="cuenta">${P.length + B.length}</span>`, propuestasHTML(P, B, false), 'panel-prop')}</div>` : ''; })()}
   ${secAdm('videos', `${ICONO_ADM.video}Videos y mensaje${videosNuevos(a) ? ` <span class="cuenta">${videosNuevos(a)}</span>` : ''}`, `<section class="revision" id="revision">${revisionHTML(a)}</section>`)}
