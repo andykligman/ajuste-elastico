@@ -6945,9 +6945,9 @@ function inicioAdmHTML() {
           const ps = PROGRAMA.pasos.filter(p => !p.soloLlamada && !p.opcional), h = ps.filter(p => a.prog[p.id]?.hecho).length;
           return `<button class="alumno-card t-${e.tipo}" data-elegir="${esc(a.codigo)}" data-nombre="${esc(sinTildes(a.nombre))}" ${buscaAdm && !sinTildes(a.nombre).includes(sinTildes(buscaAdm)) ? 'hidden' : ''}>
             <span class="ac-cab"><strong>${esc(a.nombre)}</strong>${e.tipo === 'pausa' ? `<span class="estado-chip t-pausa">${etiquetaAdmin(e)}</span>` : ''}</span>
-            <span class="ac-datos"><span>Nivel ${a.nivel}</span><span class="suave">${a.act ? haceTanto(a.act) : 'sin movimiento'}</span></span>
+            <span class="ac-datos"><span class="suave">${a.act ? haceTanto(a.act) : 'sin movimiento'}</span></span>
             <span class="ac-barra"><i style="width:${ps.length ? Math.round(h / ps.length * 100) : 0}%"></i></span>
-            ${a.ajustar || nvid || nprob ? `<span class="ac-marcas">${a.ajustar ? `<span class="marca-ajustar">Nuevo: ajustá nivel y fecha</span>` : ''}${nvid ? `<span class="marca-video">${nvid === 1 ? '1 video nuevo' : nvid + ' videos nuevos'}</span>` : ''}${nprob ? `<span class="marca-prob">Le cuesta${nprob > 1 ? 'n ' + nprob + ' pasos' : ' 1 paso'}</span>` : ''}</span>` : ''}
+            ${a.ajustar || nvid || nprob ? `<span class="ac-marcas">${a.ajustar ? `<span class="marca-ajustar">Nuevo: ajustá la fecha</span>` : ''}${nvid ? `<span class="marca-video">${nvid === 1 ? '1 video nuevo' : nvid + ' videos nuevos'}</span>` : ''}${nprob ? `<span class="marca-prob">Le cuesta${nprob > 1 ? 'n ' + nprob + ' pasos' : ' 1 paso'}</span>` : ''}</span>` : ''}
           </button>`; }).join('')}</div></div>`).join('') || '<p class="suave">Todavía no hay alumnos.</p>'}
     </section>`;
 }
@@ -6989,8 +6989,6 @@ function nuevoHTML() {
   <form id="formNuevo" class="form-admin">
     <label>Nombre<input name="nombre" required placeholder="Nombre y apellido"></label>
     <label>Email <span class="suave">(con esto entra a su mapa)</span><input name="email" type="email" required placeholder="alumno@email.com"></label>
-    <label>Nivel <span class="suave">(el alumno no lo ve)</span>
-      <select name="nivel"><option value="1">1: se lo compara con el mínimo</option><option value="2" selected>2: con lo esperado</option><option value="3">3: con lo ideal</option></select></label>
     <label>Fecha de la llamada de bienvenida<input type="date" name="inicio" value="${hoyISO()}"></label>
     <details class="ya-hecho"><summary>¿Ya hizo algo? Marcá lo que tiene hecho <span class="suave">(opcional)</span></summary>
       <p class="suave chico">Lo que marques le aparece hecho en el aula. Los módulos donde marques algo le quedan habilitados.</p>
@@ -7007,7 +7005,7 @@ function alumnoAdmHTML(a) {
   const e = estado(a);
   return `<div class="adm-top"><button class="link volver-adm" data-adm="volver">← Todos los alumnos</button><button class="secundario" data-adm="ver">Ver su aula</button></div>
   <div class="det-cab"><h2>${esc(a.nombre)}</h2>${e.tipo === 'pausa' ? `<span class="estado-chip t-pausa">${etiquetaAdmin(e)}</span>` : ''}</div>
-  ${a.ajustar ? `<div class="aviso-ajustar"><p><strong>Se registró solo con el link.</strong> Ajustale el nivel y la fecha de la llamada de bienvenida (abajo).</p><button class="secundario" data-adm="ajustado">Ya está</button></div>` : ''}
+  ${a.ajustar ? `<div class="aviso-ajustar"><p><strong>Se registró solo con el link.</strong> Ajustale la fecha de la llamada de bienvenida (abajo, en «Fechas, pausa y mail»).</p><button class="secundario" data-adm="ajustado">Ya está</button></div>` : ''}
   ${(() => { const P = PROPUESTAS.filter(p => p.codigo === a.codigo), B = BORRADORES.filter(c => c.codigo === a.codigo);
     return P.length + B.length ? `<div id="propAlumno">${secAdm('prop-alumno', `${ICONO_ADM.clase}Resúmenes de clase <span class="cuenta">${P.length + B.length}</span>`, propuestasHTML(P, B, false), 'panel-prop')}</div>` : ''; })()}
   ${secAdm('videos', `${ICONO_ADM.video}Videos y mensaje${videosNuevos(a) ? ` <span class="cuenta">${videosNuevos(a)}</span>` : ''}`, `<section class="revision" id="revision">${revisionHTML(a)}</section>`)}
@@ -7042,7 +7040,7 @@ function mensajeAdmHTML(a, pasoVideo) {
       <span><button class="secundario" data-adm="copiar">Copiar</button>
       <a class="secundario boton" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}" data-wa>WhatsApp</a></span></div>
     <textarea id="msg" rows="12">${esc(msg)}</textarea>
-    <p class="suave chico">${pasoVideo ? 'Escribí tu devolución en el espacio de arriba. Abajo va' : 'Va'} solo el paso que sigue según su nivel (o la próxima tarea personalizada).</p>
+    <p class="suave chico">${pasoVideo ? 'Escribí tu devolución en el espacio de arriba. Abajo va' : 'Va'} solo el paso que sigue (o la próxima tarea personalizada).</p>
   </div>`;
 }
 /* Secciones del panel de cada alumno: cerradas hasta que las abrís; se acuerda cuáles abriste */
@@ -7147,10 +7145,7 @@ function restoHTML(a) {
   const mSel = avModAdm[a.codigo] ?? (() => { const f = PROGRAMA.pasos.find(p => !a.prog[p.id]?.hecho && !p.opcional); return f ? MODULO_DE[f.etapa] : 0; })();
   const pasosM = pasosDelModulo(mSel).filter(p => !p.soloLlamada), seps = separadoresPasos(pasosM, mSel);
   const hechos = m => { const ps = pasosDelModulo(m).filter(p => !p.soloLlamada); return [ps.filter(p => a.prog[p.id]?.hecho).length, ps.length]; };
-  return `${secAdm('clases', 'Avance', `<div class="av-cab">
-      <span class="nivel-chip" title="Nivel (el alumno no lo ve)"><button data-nivel="${Math.max(1, a.nivel - 1)}" aria-label="Bajar nivel" ${a.nivel > 1 ? '' : 'disabled'}>‹</button>Nivel ${a.nivel}<button data-nivel="${Math.min(3, a.nivel + 1)}" aria-label="Subir nivel" ${a.nivel < 3 ? '' : 'disabled'}>›</button></span>
-    </div>
-    <div class="av-tabs" role="tablist">${MODULOS.map(m => { const [h, t] = hechos(m.n); return `<button role="tab" class="av-tab ${m.n === mSel ? 'sel' : ''} ${h === t && t ? 'completo' : ''}" style="--mc:${m.color}" data-av-mod="${m.n}" aria-selected="${m.n === mSel}"><b>M${m.n}</b><small>${h}/${t}</small><i style="--p:${t ? h / t : 0}"></i></button>`; }).join('')}</div>
+  return `${secAdm('clases', 'Avance', `    <div class="av-tabs" role="tablist">${MODULOS.map(m => { const [h, t] = hechos(m.n); return `<button role="tab" class="av-tab ${m.n === mSel ? 'sel' : ''} ${h === t && t ? 'completo' : ''}" style="--mc:${m.color}" data-av-mod="${m.n}" aria-selected="${m.n === mSel}"><b>M${m.n}</b><small>${h}/${t}</small><i style="--p:${t ? h / t : 0}"></i></button>`; }).join('')}</div>
     <div class="av-lista" style="--mc:${MODULOS[mSel].color}">
       <div class="av-lista-cab"><span>${esc(MODULOS[mSel].nombre)}</span><button class="link suave" data-mod-tilde="${mSel}">${pasosM.every(x => a.prog[x.id]?.hecho) ? 'Desmarcar todo' : 'Marcar todo'}</button></div>
       ${pasosM.map((p, j) => { const pr = a.prog[p.id], ok = !!(pr && pr.hecho), sp = seps[j];
@@ -7308,7 +7303,6 @@ function enlazarAdmin() {
       if (b.dataset.seguro) { await llamar('admin.borrar', { clave: claveAdmin, codigo: a.codigo }); LISTA = LISTA.filter(x => x !== a); elegido = null; videoSel = null; renderAdmin(); }
       else { b.dataset.seguro = '1'; b.textContent = 'Tocá de nuevo para borrar'; }
     }
-    else if (d.nivel) { a.nivel = +d.nivel; guardarAdm(a); }
     else if (d.modulo !== undefined) {
       const hab = new Set(MODULOS.filter(m => moduloHabilitado(a, m.n)).map(m => m.n));
       hab.has(+d.modulo) ? hab.delete(+d.modulo) : hab.add(+d.modulo);
@@ -7338,7 +7332,7 @@ function enlazarAdmin() {
   const fn = $('#formNuevo');
   if (fn) fn.onsubmit = async ev => {
     ev.preventDefault(); const f = new FormData(fn);
-    const nuevo = alumnoVacio(f.get('nombre').trim(), +f.get('nivel'), f.get('inicio'));
+    const nuevo = alumnoVacio(f.get('nombre').trim(), 2, f.get('inicio'));
     const hechos = f.getAll('paso');
     hechos.forEach(id => { nuevo.prog[id] = { hecho: true, como: 'listo', t: hoyISO() }; });
     // Arrancan con el módulo 0, más los módulos donde ya tienen algo hecho
@@ -7379,7 +7373,7 @@ window.addEventListener('resize', () => {
 /* ---------- Actualización sola (app del celu) ----------
    Al volver a la app (o a la pestaña), mira si publicamos algo nuevo. Si hay versión nueva y no está pasando nada
    (grabando, subiendo un video o guardando), recarga sola y vuelve al mismo paso. La sesión y los avances quedan en el aparato. */
-const VERSION_AULA = '5e0a27e5f9';
+const VERSION_AULA = '398dfdd46f';
 let ultimoChequeo = 0;
 function sePuedeRecargar() {
   if (gr) return false;                                  // grabador abierto
