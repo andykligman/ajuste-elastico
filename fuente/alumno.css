@@ -2122,3 +2122,12 @@ body.hay-grande #consulta,body.hay-grande .barra,body.hay-grande #panel-video{vi
 .rl-pop ellipse{fill:var(--naranja)}.rl-pop line{stroke:var(--naranja);stroke-width:2}
 .rl-pop{opacity:0;animation:rlPopIn .4s ease forwards;animation-delay:calc(.25s + var(--k)*.38s)}
 @media (prefers-reduced-motion:reduce){.vis-grande.rl *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}}
+
+/* Barra de arriba flotante (ver barraFlotante en vista.js) */
+body.barra-fija #app{padding-top:var(--barra-h,0px)}
+body.barra-fija .barra{position:fixed;top:0;left:0;right:0;z-index:25;transform:translateY(-100%);transition:transform .26s cubic-bezier(.2,.8,.3,1),box-shadow .26s}
+body.barra-fija.barra-ver .barra{transform:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.panel-video{transition:top .26s cubic-bezier(.2,.8,.3,1)}
+body.barra-ver .panel-video{top:var(--barra-h,0px)}
+@media (min-width:1000px){body.barra-ver .panel-video{height:calc(100vh - var(--barra-h,0px))}}
+@media (prefers-reduced-motion:reduce){body.barra-fija .barra,.panel-video{transition:none}}

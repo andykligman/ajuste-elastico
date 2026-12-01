@@ -2201,6 +2201,15 @@ body.hay-grande #consulta,body.hay-grande .barra,body.hay-grande #panel-video{vi
 .rl-pop{opacity:0;animation:rlPopIn .4s ease forwards;animation-delay:calc(.25s + var(--k)*.38s)}
 @media (prefers-reduced-motion:reduce){.vis-grande.rl *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}}
 
+/* Barra de arriba flotante (ver barraFlotante en vista.js) */
+body.barra-fija #app{padding-top:var(--barra-h,0px)}
+body.barra-fija .barra{position:fixed;top:0;left:0;right:0;z-index:25;transform:translateY(-100%);transition:transform .26s cubic-bezier(.2,.8,.3,1),box-shadow .26s}
+body.barra-fija.barra-ver .barra{transform:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.panel-video{transition:top .26s cubic-bezier(.2,.8,.3,1)}
+body.barra-ver .panel-video{top:var(--barra-h,0px)}
+@media (min-width:1000px){body.barra-ver .panel-video{height:calc(100vh - var(--barra-h,0px))}}
+@media (prefers-reduced-motion:reduce){body.barra-fija .barra,.panel-video{transition:none}}
+
 .como{font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .como-listo,.como-casi{background:var(--azul-claro);color:var(--azul-txt)}
 .como-cuesta{background:var(--oxido-claro);color:var(--oxido-txt)}
@@ -5936,6 +5945,27 @@ window.addEventListener('scroll', () => {
   if (reduceMotion || rafLineas) return;
   rafLineas = requestAnimationFrame(() => { rafLineas = 0; moverLineas(); });
 }, { passive: true });
+/* Barra de arriba (logo) como en Skool: se va con la página al bajar y, pasada su altura,
+   vuelve a entrar deslizándose desde arriba y queda fija. Al volver arriba de todo se va
+   deslizando y queda la barra normal en su lugar. Solo en el aula (.layout). */
+let barraH = 0, barraT = 0;
+function barraFlotante() {
+  const b = document.querySelector('.barra'), B = document.body;
+  if (!b || !document.querySelector('.layout')) { B.classList.remove('barra-fija', 'barra-ver'); return; }
+  if (!B.classList.contains('barra-fija')) barraH = b.offsetHeight;
+  B.style.setProperty('--barra-h', barraH + 'px');
+  const y = window.scrollY, fija = B.classList.contains('barra-fija'), ver = B.classList.contains('barra-ver');
+  if (y > barraH + 8) {
+    clearTimeout(barraT);
+    if (!fija) { B.classList.add('barra-fija'); void b.offsetHeight; }
+    if (!ver) B.classList.add('barra-ver');
+  } else if (fija) {
+    if (y <= 0) { clearTimeout(barraT); B.classList.remove('barra-fija', 'barra-ver'); return; }
+    if (ver) { B.classList.remove('barra-ver'); clearTimeout(barraT); barraT = setTimeout(() => { if (window.scrollY <= barraH + 8) B.classList.remove('barra-fija'); }, reduceMotion ? 0 : 260); }
+  }
+}
+let rafBarra = 0;
+window.addEventListener('scroll', () => { if (!rafBarra) rafBarra = requestAnimationFrame(() => { rafBarra = 0; barraFlotante(); }); }, { passive: true });
 window.addEventListener('resize', () => { const v = document.querySelector('.lineas'); if (v) v.outerHTML = lineasHTML(); moverLineas(); });
 
 /* Que se note cuando cambia el video o salta a otro minuto */
@@ -6024,8 +6054,10 @@ function irA(id, suave = true) {
   const el = document.getElementById('n-' + id); if (!el) return;
   const pv = $('#panel-video');
   const tapa = window.innerWidth < 1000 && pv ? pv.offsetHeight : 0;
+  const fija = document.querySelector('.layout') ? (barraH || ($('.barra') || {}).offsetHeight || 0) : 0;
   const y = el.getBoundingClientRect().top + window.scrollY - 76 - tapa;
-  window.scrollTo({ top: Math.max(0, y), behavior: suave && !reduceMotion ? 'smooth' : 'auto' });
+  const yb = y > fija + 8 ? y - fija : y;
+  window.scrollTo({ top: Math.max(0, yb), behavior: suave && !reduceMotion ? 'smooth' : 'auto' });
 }
 /* Link de la llamada: pantallas grandes, como la presentación */
 function pantallaLlamada(html, boton, alSalir, botonSuave) {
@@ -7409,7 +7441,7 @@ window.addEventListener('resize', () => {
 /* ---------- Actualización sola (app del celu) ----------
    Al volver a la app (o a la pestaña), mira si publicamos algo nuevo. Si hay versión nueva y no está pasando nada
    (grabando, subiendo un video o guardando), recarga sola y vuelve al mismo paso. La sesión y los avances quedan en el aparato. */
-const VERSION_AULA = '03f12ce18c';
+const VERSION_AULA = 'd27b9b9b10';
 let ultimoChequeo = 0;
 function sePuedeRecargar() {
   if (gr) return false;                                  // grabador abierto

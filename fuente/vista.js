@@ -1847,6 +1847,27 @@ window.addEventListener('scroll', () => {
   if (reduceMotion || rafLineas) return;
   rafLineas = requestAnimationFrame(() => { rafLineas = 0; moverLineas(); });
 }, { passive: true });
+/* Barra de arriba (logo) como en Skool: se va con la página al bajar y, pasada su altura,
+   vuelve a entrar deslizándose desde arriba y queda fija. Al volver arriba de todo se va
+   deslizando y queda la barra normal en su lugar. Solo en el aula (.layout). */
+let barraH = 0, barraT = 0;
+function barraFlotante() {
+  const b = document.querySelector('.barra'), B = document.body;
+  if (!b || !document.querySelector('.layout')) { B.classList.remove('barra-fija', 'barra-ver'); return; }
+  if (!B.classList.contains('barra-fija')) barraH = b.offsetHeight;
+  B.style.setProperty('--barra-h', barraH + 'px');
+  const y = window.scrollY, fija = B.classList.contains('barra-fija'), ver = B.classList.contains('barra-ver');
+  if (y > barraH + 8) {
+    clearTimeout(barraT);
+    if (!fija) { B.classList.add('barra-fija'); void b.offsetHeight; }
+    if (!ver) B.classList.add('barra-ver');
+  } else if (fija) {
+    if (y <= 0) { clearTimeout(barraT); B.classList.remove('barra-fija', 'barra-ver'); return; }
+    if (ver) { B.classList.remove('barra-ver'); clearTimeout(barraT); barraT = setTimeout(() => { if (window.scrollY <= barraH + 8) B.classList.remove('barra-fija'); }, reduceMotion ? 0 : 260); }
+  }
+}
+let rafBarra = 0;
+window.addEventListener('scroll', () => { if (!rafBarra) rafBarra = requestAnimationFrame(() => { rafBarra = 0; barraFlotante(); }); }, { passive: true });
 window.addEventListener('resize', () => { const v = document.querySelector('.lineas'); if (v) v.outerHTML = lineasHTML(); moverLineas(); });
 
 /* Que se note cuando cambia el video o salta a otro minuto */
@@ -1935,8 +1956,10 @@ function irA(id, suave = true) {
   const el = document.getElementById('n-' + id); if (!el) return;
   const pv = $('#panel-video');
   const tapa = window.innerWidth < 1000 && pv ? pv.offsetHeight : 0;
+  const fija = document.querySelector('.layout') ? (barraH || ($('.barra') || {}).offsetHeight || 0) : 0;
   const y = el.getBoundingClientRect().top + window.scrollY - 76 - tapa;
-  window.scrollTo({ top: Math.max(0, y), behavior: suave && !reduceMotion ? 'smooth' : 'auto' });
+  const yb = y > fija + 8 ? y - fija : y;
+  window.scrollTo({ top: Math.max(0, yb), behavior: suave && !reduceMotion ? 'smooth' : 'auto' });
 }
 /* Link de la llamada: pantallas grandes, como la presentación */
 function pantallaLlamada(html, boton, alSalir, botonSuave) {
