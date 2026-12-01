@@ -1,7 +1,7 @@
 /**
  * Resúmenes de clases de Ajuste Elástico
  *
- * Cada hora revisa la carpeta de transcripciones en Drive. Por cada
+ * Cada 15 minutos revisa la carpeta de transcripciones en Drive. Por cada
  * transcripción nueva de una clase (título con 🎸), le pide el resumen a
  * Claude por la API y lo guarda como Google Doc en la carpeta de resúmenes.
  *
@@ -13,7 +13,7 @@
  * 1. Configuración del proyecto (ícono de engranaje) > Propiedades del script >
  *    agregar ANTHROPIC_API_KEY con la clave de la consola de Anthropic.
  * 2. Elegir la función "instalar" arriba, tocar Ejecutar y aceptar los permisos.
- *    Resume las clases de hoy y desde ahí corre sola cada hora.
+ *    Resume las clases de hoy y desde ahí corre sola cada 15 minutos.
  */
 
 const CONFIG = {
@@ -36,7 +36,7 @@ function instalar() {
   ScriptApp.getProjectTriggers()
     .filter(t => t.getHandlerFunction() === 'procesarNuevas')
     .forEach(t => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('procesarNuevas').timeBased().everyHours(1).create();
+  ScriptApp.newTrigger('procesarNuevas').timeBased().everyMinutes(15).create();
   const props = PropertiesService.getScriptProperties();
   // Procesa las transcripciones creadas desde hoy a las 00:00 (no las viejas).
   if (!props.getProperty('DESDE')) {
@@ -62,6 +62,8 @@ function procesarNuevas() {
     if (CONFIG.FILTRO_NOMBRE && archivo.getName().indexOf(CONFIG.FILTRO_NOMBRE) === -1) continue;
     const e = estado[id] || { listo: false, intentos: 0 };
     if (e.listo || e.intentos >= CONFIG.MAX_INTENTOS) continue;
+    // si Tactiq la tocó hace menos de 3 minutos, puede estar escribiéndola: espero a la próxima pasada
+    if (Date.now() - archivo.getLastUpdated().getTime() < 3 * 60 * 1000) continue;
 
     try {
       resumirArchivo_(archivo);
