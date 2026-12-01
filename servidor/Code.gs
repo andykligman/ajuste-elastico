@@ -472,8 +472,7 @@ function resolverClase(id, decision, codigo) {
     if (txt && txt !== c.resumen) {
       if (!c.original) c.original = c.resumen;
       c.resumen = txt;
-      const key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
-      if (key) { try { const r = relacionar(key, txt, c.nombre, JSON.parse(UrlFetchApp.fetch(URL_PASOS).getContentText()), todos().map(x => x.datos), c.codigo); c.datos = { tareas: r.tareas, pasos: r.pasos }; } catch (e) { Logger.log(e); } }
+      try { c.datos = Object.assign({}, c.datos, { tareas: tareasSinIA(txt, c.datos.tareas, JSON.parse(UrlFetchApp.fetch(URL_PASOS).getContentText())) }); } catch (e) { Logger.log(e); }
     }
     c.estado = 'publicada';
   } else c.estado = 'descartada';
@@ -491,14 +490,12 @@ function editarClase(id, md) {
   if (!c) throw new Error('Esa clase ya no está');
   if (!c.original || c.original === 'undefined') c.original = c.resumen;
   if (c.doc) { try { escribirDoc(c.doc, md); md = textoDoc(c.doc) || md; } catch (e) { Logger.log('No pude escribir el Doc ' + c.doc + ': ' + e); } }
-  // las tareas se vuelven a armar (con la API) solo si cambió la parte de «Para la semana que viene»: así guarda rápido
+  // las tareas se vuelven a armar (sin IA, no gasta tokens) solo si cambió la parte de «Para la semana que viene»
   const tareasDe = t => (String(t || '').split(/^#{1,3} *Para la semana que viene.*$/m)[1] || '').replace(/\s+/g, ' ').trim();
   const cambioTareas = tareasDe(md) !== tareasDe(c.resumen) || !(c.datos.tareas || []).length;
   c.resumen = md;
-  const key = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
-  if (key && cambioTareas) {
-    try { const r = relacionar(key, md, c.nombre, JSON.parse(UrlFetchApp.fetch(URL_PASOS).getContentText()), todos().map(x => x.datos), c.codigo || null);
-      c.datos = Object.assign({}, c.datos, { tareas: r.tareas, pasos: c.estado === 'publicada' ? (c.datos.pasos || []) : r.pasos }); } catch (e) { Logger.log(e); }
+  if (cambioTareas) {
+    try { c.datos = Object.assign({}, c.datos, { tareas: tareasSinIA(md, c.datos.tareas, JSON.parse(UrlFetchApp.fetch(URL_PASOS).getContentText())) }); } catch (e) { Logger.log(e); }
   }
   guardarClase(c);
   return { ok: true, clase: Object.assign(paraAlumno(c), { codigo: c.codigo, estado: c.estado, datos: c.datos }) };
@@ -731,22 +728,19 @@ function textoDoc(id) {
 
 /* Claude relaciona el resumen con los pasos del aula */
 function relacionar(key, resumen, nombreArch, pasos, alumnos, codigoFijo) {
-  const lista = alumnos.map(a => {
-    const hechos = Object.keys(a.prog || {}).filter(id => a.prog[id] && a.prog[id].hecho);
-    return a.codigo + ' | ' + a.nombre + ' | pasos hechos: ' + (hechos.join(', ') || 'ninguno');
-  }).join('\n');
-  const catalogo = pasos.map(p => p.id + ' | Módulo ' + p.modulo + ' | ' + p.titulo + (p.consigna ? ' — ' + p.consigna : '')).join('\n');
+  // para ahorrar tokens: de cada alumno solo código y nombre, y de cada paso solo el título
+  const lista = codigoFijo ? '' : alumnos.map(a => a.codigo + ' | ' + a.nombre).join('\n');
+  const catalogo = pasos.map(p => p.id + ' | Módulo ' + p.modulo + ' | ' + p.titulo).join('\n');
   const sistema = [
     'Ayudás a Andy Kligman, profesor de improvisación en guitarra jazz (programa Ajuste Elástico). Te paso el resumen de una clase 1 a 1 y el catálogo de pasos de su aula virtual. Tenés que relacionar lo que dice el resumen con los pasos del aula. No inventes nada que no esté en el resumen.',
     'Devolvé SOLO un JSON válido, sin texto alrededor:',
-    '{"codigo": "código del alumno o null", "tareas": [{"texto": "...", "paso": "id o null"}], "pasos": ["id", ...], "consejos": [{"paso": "id o null", "situacion": "...", "consejo": "..."}]}',
+    '{"codigo": "código del alumno o null", "tareas": [{"texto": "...", "paso": "id o null"}], "consejos": [{"paso": "id o null", "situacion": "...", "consejo": "..."}]}',
     'Reglas:',
     '- codigo: identificá al alumno por el nombre del archivo y la lista. Si dudás entre dos, null.',
     '- tareas: una por cada ejercicio de «Para la semana que viene» (o la sección de tareas que tenga), en el mismo orden. "texto" es la tarea tal cual está en el resumen, sin el número del principio y sin cambiar palabras (podés sacar asteriscos sueltos que no cierren). "paso": el id del paso del aula donde se trabaja eso, solo si coincide claramente con su consigna; si la tarea abarca un bloque de pasos del mismo tema (por ejemplo el video y las ejercitaciones de «Cromáticos ascendentes»), el PRIMER paso de ese bloque; si es una variante o algo que el aula no tiene, null. Si la sección empieza con una frase general (cambio de módulo, algo en stand by) va como primera tarea con paso null.',
-    '- pasos: ids de pasos del catálogo que por lo que dice el resumen el alumno ya tiene resueltos (lo dejó atrás, ya lo domina, pasa a lo siguiente). No pongas los que ya figuran como hechos ni los que son tarea para la semana. Si no hay evidencia clara, lista vacía.',
     '- consejos: como mucho 2 explicaciones de Andy (de «Problemas y devoluciones» o «Ideas para llevarse») que servirían a OTROS alumnos en un paso del aula. Cortas, en sus palabras, voseo. Si no hay, lista vacía.',
   ].join('\n');
-  const usuario = 'Archivo: ' + nombreArch + '\n' + (codigoFijo ? 'El alumno es: ' + codigoFijo + '\n' : '') + '\nALUMNOS:\n' + lista + '\n\nCATÁLOGO DE PASOS DEL AULA:\n' + catalogo + '\n\nRESUMEN DE LA CLASE:\n' + resumen;
+  const usuario = 'Archivo: ' + nombreArch + '\n' + (codigoFijo ? 'El alumno es: ' + codigoFijo + '\n' : '\nALUMNOS:\n' + lista + '\n') + '\nCATÁLOGO DE PASOS DEL AULA:\n' + catalogo + '\n\nRESUMEN DE LA CLASE:\n' + resumen;
   const r = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
     method: 'post', contentType: 'application/json', muteHttpExceptions: true,
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
@@ -760,14 +754,33 @@ function relacionar(key, resumen, nombreArch, pasos, alumnos, codigoFijo) {
   return {
     codigo: al ? al.codigo : null,
     tareas: (j.tareas || []).filter(t => t && t.texto).map(t => { const texto = String(t.texto).trim(); return { texto, paso: existe(t.paso) ? t.paso : pasoPorTexto(texto, pasos) }; }),
-    pasos: (j.pasos || []).filter(id => existe(id) && !(al && al.prog[id] && al.prog[id].hecho)),
+    pasos: [],
     consejos: (j.consejos || []).map(x => ({ paso: existe(x.paso) ? x.paso : '', situacion: x.situacion || '', consejo: x.consejo || '' })).filter(x => x.consejo),
   };
 }
 
+/* Arma las tareas de «Para la semana que viene» sin IA (para cuando editás o publicás un resumen editado):
+   la frase del principio (cambio de módulo, etc.) va sin paso; cada punto 1) 2) 3) es una tarea.
+   Si una tarea ya existía con el mismo título en negrita, conserva su paso; si no, se busca por el nombre. */
+function tareasSinIA(md, anteriores, pasos) {
+  const sec = (String(md || '').split(/^#{1,3} *Para la semana que viene.*$/m)[1] || '').split(/^#{1,3} /m)[0];
+  const norm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9#]+/g, ' ').trim();
+  const tituloDe = t => norm((String(t).match(/^\*\*(.+?)\*\*/) || [])[1]);
+  const previas = {}; (anteriores || []).forEach(t => { const k = tituloDe(t.texto); if (k && t.paso) previas[k] = t.paso; });
+  const tareas = []; let intro = [], actual = null;
+  sec.split('\n').forEach(l => {
+    const m = l.match(/^\s*\d+[).]\s+(.*)$/);
+    if (m) { actual = { texto: m[1].trim() }; tareas.push(actual); }
+    else if (l.trim()) { if (actual) actual.texto += '\n' + l.trim(); else intro.push(l.trim()); }
+  });
+  const out = intro.length ? [{ texto: intro.join(' '), paso: null }] : [];
+  tareas.forEach(t => { const k = tituloDe(t.texto); out.push({ texto: t.texto, paso: (k && previas[k]) || pasoPorTexto(t.texto, pasos) }); });
+  return out;
+}
+
 /* Si la IA dejó una tarea sin paso, lo busco por el nombre (no gasta tokens):
    1) el título en negrita de la tarea («Cromáticos ascendentes» → primer paso del bloque,
-   «Cromáticos ascendentes: mirar el video»); 2) un título del aula citado entre «…»; 3) el nombre de un bloque que aparezca en el texto.
+   «Cromáticos ascendentes: mirar el video»); 2) un título del aula citado entre «…». Si no, queda sin paso.
    Las frases sin título en negrita (cambio de módulo, etc.) quedan sin paso. */
 function pasoPorTexto(texto, pasos) {
   const norm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9#]+/g, ' ').trim();
@@ -779,9 +792,7 @@ function pasoPorTexto(texto, pasos) {
   if (p) return p.id;
   const citados = (String(texto).match(/«([^»]+)»/g) || []).map(x => norm(x.slice(1, -1)));
   for (const c of citados) { p = pasos.find(p => norm(p.titulo) === c); if (p) return p.id; }
-  const tx = norm(texto);
-  p = pasos.filter(p => bloque(p).length > 8 && tx.indexOf(bloque(p)) >= 0).sort((a, b) => bloque(b).length - bloque(a).length)[0];
-  return p ? p.id : null;
+  return null;
 }
 
 /* =====================================================================
