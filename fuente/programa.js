@@ -11,6 +11,9 @@ const LLAMADA = {
   testimonios: [{ nombre: 'Iña', id: '' }, { nombre: 'Manu', id: '' }],
 };
 const WHATSAPP_ANDY = '5491130994020';   // número con código de país, sin + ni espacios (ej. 5491112345678)
+/* Entrenador rítmico: el link de siempre pide la llave (k), que va solo en los botones del aula; el aparato la recuerda.
+   En el entrenamiento gratuito (?gratis) va al link /gratis, que Andy apaga cuando quiere (gratis.json en entrenador-ritmico). */
+const RITMO = (h = '') => new URLSearchParams(location.search).has('gratis') ? 'https://ritmo.ajuste-elastico.com/gratis' : 'https://ritmo.ajuste-elastico.com/?k=Vsunhz-B4k4' + h;
 const AULA = 'https://hotmart.com/es/club/andras-martan-kligman';
 const DOC_CUELLO_1_GUIA = 'https://docs.google.com/document/d/1P4SVjJFGVKgoYTP-DZD1ZNpM0q-ObKuh/edit';
 const DOC_CUELLO_1_EXPL = 'https://docs.google.com/document/d/1F4A99qcJbhQ3kTDGbBUI1NDt7gq_H0RG/edit';
@@ -210,7 +213,7 @@ const STOPS = {
       { sel: [-1, -1], pausa: true, grande: true, vis: 'rf-nuestro', t: 'Dejándonos influenciar por eso que viene de afuera\ny **haciéndolo nuestro**.' },
       { sel: [-1, -1], pausa: true, grande: true, vis: 'rf-generador', t: 'Para que sigas practicando de acá en más,\nte dejo un **generador de ritmos fijos**.' },
       { sel: [-1, -1], pausa: true, grande: true, vis: 'rf-seguimos', t: 'Ahora le damos un cierre a los ritmos fijos\ny pasamos a **improvisar con unidades rítmicas**.' },
-      { sel: [-1, -1], pausa: true, grande: true, vis: 'rf-chau', boton: { t: 'Generador de ritmos fijos', url: 'https://ritmo.ajuste-elastico.com/#fijo', suave: true }, t: '**Nos vemos en lo que viene.**' },
+      { sel: [-1, -1], pausa: true, grande: true, vis: 'rf-chau', boton: { t: 'Generador de ritmos fijos', url: RITMO('#fijo'), suave: true }, t: '**Nos vemos en lo que viene.**' },
     ],
   },
   whatsapp: {
@@ -996,7 +999,7 @@ const PROGRAMA = {
       titulo: 'Cierre de los ritmos fijos',
       stop: 'cierreFijo',
       progreso: [{ id: 'listo', label: 'Listo', nivel: 'listo' }],
-      recursos: [{ t: 'Abrir el generador de ritmos fijos', url: 'https://ritmo.ajuste-elastico.com/#fijo', web: true }],
+      recursos: [{ t: 'Abrir el generador de ritmos fijos', url: RITMO('#fijo'), web: true }],
     },
     {
       id: 'r7', etapa: 'ritmo', progreso: PROGRESO_RITMO, entrega: 'video', envia: 'un video improvisando con el cuerpo o con la guitarra: elegí 1 o 2 unidades rítmicas, contá en el video cuáles son y hacé una improvisación buscando hacer mucho con poco.',
@@ -1007,7 +1010,7 @@ const PROGRAMA = {
       detalle: 'Ahora improvisamos con **una sola unidad rítmica, o muy pocas**: la idea es hacer mucho con poco.\n- Elegí 2 o 3 unidades y trabajá **una a la vez** con el cuerpo, usando el **entrenador rítmico**: en loop, en continuo o con Desplazamientos.\n- Después improvisá **solo con esa unidad**, sin mirar la pantalla y con el metrónomo. Grabala y mandámela.\n- Lo mismo con otra unidad, y después con **2 a la vez**.\n# Mandame una impro con un elemento y otra con dos',
       recursos: [
         { t: 'Doc: Improvisación con unidades rítmicas', url: DOC_M3, sec: [SEC_M3.unidades, 'Improvisación con unidades rítmicas'] },
-        { t: 'Abrir el entrenador rítmico', url: new URLSearchParams(location.search).has('gratis') ? 'https://ritmo.ajuste-elastico.com/gratis' : 'https://ritmo.ajuste-elastico.com/', web: true },
+        { t: 'Abrir el entrenador rítmico', url: RITMO(), web: true },
       ],
     },
     {
@@ -1022,7 +1025,7 @@ const PROGRAMA = {
       ],
       recursos: [
         { t: 'Doc: Improvisación con unidades rítmicas', url: DOC_M3, sec: [SEC_M3.unidades, 'Improvisación con unidades rítmicas'] },
-        { t: 'Abrir el entrenador rítmico', url: 'https://ritmo.ajuste-elastico.com/', web: true },
+        { t: 'Abrir el entrenador rítmico', url: RITMO(), web: true },
       ],
     },
     /* ---------- Módulo 4: Curva del Solo ---------- */
