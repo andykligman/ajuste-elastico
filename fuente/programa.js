@@ -26,6 +26,7 @@ const DOC_M1 = 'https://docs.google.com/document/d/1E9ghwMyWI7l5D_1fCeYxzRDBY4Ul
 const SEC_M1 = { enlaces: 'h.wtgkkm7rnpt', guia: 'h.8julnsralh0s', expl: 'h.syylx1swi571', cuello2: 'h.cdngpaeaknef', antic: 'h.gowt4p6ef7fq', super: 'h.8j4i73xczj1l' };
 const DOC_M2 = 'https://docs.google.com/document/d/1rSCUIcyhFixSVUZQuGXH0xXd6Y1QV6Qdn1eIEBfNaqM/edit';
 const SEC_M2 = { transcribir: 'h.tozabldxa12', adn: 'h.azfzavn43se4', combinacion: 'h.1g37w21t4zug' };
+const DOC_GRATIS = 'https://docs.google.com/document/d/1DzRZE598cYaGFMBmpskUba2hoUSEuBXsWwemkIH3HaQ/edit';
 const DOC_M3 = 'https://docs.google.com/document/d/1The81Adyg6GEMgMbDe7ayNz9pw0iBe6BBUteAwG-jIo/edit';
 const SEC_M3 = { integracion: 'h.2vf3aiors22l', ritmos: 'h.si3m5xlsyd92', unidades: 'h.cdhx3lo2hd5x' };
 const DOC_M4 = 'https://docs.google.com/document/d/1UZMITDRKAb_bUdIu0PHvXTFKWRYgJcdAeTylNRyuNWg/edit';
@@ -1009,7 +1010,9 @@ const PROGRAMA = {
       adorno: 'entrenador',
       detalle: 'Ahora improvisamos con **una sola unidad rítmica, o muy pocas**: la idea es hacer mucho con poco.\n- Elegí 2 o 3 unidades y trabajá **una a la vez** con el cuerpo, usando el **entrenador rítmico**: en loop, en continuo o con Desplazamientos.\n- Después improvisá **solo con esa unidad**, sin mirar la pantalla y con el metrónomo. Grabala y mandámela.\n- Lo mismo con otra unidad, y después con **2 a la vez**.\n# Mandame una impro con un elemento y otra con dos',
       recursos: [
-        { t: 'Doc: Improvisación con unidades rítmicas', url: DOC_M3, sec: [SEC_M3.unidades, 'Improvisación con unidades rítmicas'] },
+        // en el entrenamiento gratuito va un doc aparte, solo con esta parte (sin el resto del módulo)
+        new URLSearchParams(location.search).has('gratis') ? { t: 'Doc: Improvisación con unidades rítmicas', url: DOC_GRATIS }
+          : { t: 'Doc: Improvisación con unidades rítmicas', url: DOC_M3, sec: [SEC_M3.unidades, 'Improvisación con unidades rítmicas'] },
         { t: 'Abrir el entrenador rítmico', url: RITMO(), web: true },
       ],
     },
