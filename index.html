@@ -2248,7 +2248,9 @@ body.barra-ver .panel-video{top:var(--barra-h,0px)}
 #solo-alumnos{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:rgba(8,11,20,.72)}
 #solo-alumnos .sa-caja{max-width:340px;width:100%;padding:24px 22px 20px;border-radius:16px;background:#16213A;border:1px solid #3A4F7A;text-align:center}
 #solo-alumnos p{margin:0 0 18px;font-family:var(--display);font-weight:600;font-size:19px;line-height:1.35;color:#fff}
-#solo-alumnos button{min-width:160px}
+#solo-alumnos .sa-caja{position:relative}
+#solo-alumnos .sa-cerrar{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:#9AA6C2;font-size:16px;cursor:pointer}
+#solo-alumnos .sa-wa{display:inline-flex;justify-content:center}
 
 .como{font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .como-listo,.como-casi{background:var(--azul-claro);color:var(--azul-txt)}
@@ -6610,14 +6612,16 @@ function rebotarSoloAlumnos() {
   document.getElementById('solo-alumnos')?.remove();
   const d = document.createElement('div');
   d.id = 'solo-alumnos';
-  d.innerHTML = `<div class="sa-caja" role="dialog" aria-modal="true"><p>Solo para alumnos del programa Ajuste Elástico</p><button class="primario" type="button">Entendido</button></div>`;
-  d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('button')) d.remove(); });
+  d.innerHTML = `<div class="sa-caja" role="dialog" aria-modal="true"><button class="sa-cerrar" type="button" aria-label="Cerrar">✕</button>
+    <p>Solo para alumnos del programa Ajuste Elástico</p>
+    ${waGratis(`Hola Andy! Vengo del entrenamiento gratuito de ${GR ? GR.tema : ''} y quiero comenzar con el programa`, 'Escribime y comenzamos!', 'resp-wa sa-wa')}</div>`;
+  d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('.sa-cerrar')) d.remove(); else if (ev.target.closest('.sa-wa')) setTimeout(() => d.remove(), 300); });
   document.body.appendChild(d);
 }
 document.addEventListener('click', ev => {
   if (!esGratis) return;
   const a = ev.target.closest('a[href*="wa.me"], [data-accion*="whatsapp"], [data-wa]');
-  if (!a || a.closest('.gm-cta, .gratis-cerrado')) return;
+  if (!a || a.closest('.gm-cta, .gratis-cerrado, #solo-alumnos')) return;
   ev.preventDefault(); ev.stopPropagation();
   rebotarSoloAlumnos();
 }, true);
@@ -7609,7 +7613,7 @@ window.addEventListener('resize', () => {
 /* ---------- Actualización sola (app del celu) ----------
    Al volver a la app (o a la pestaña), mira si publicamos algo nuevo. Si hay versión nueva y no está pasando nada
    (grabando, subiendo un video o guardando), recarga sola y vuelve al mismo paso. La sesión y los avances quedan en el aparato. */
-const VERSION_AULA = 'a4cda8c6ad';
+const VERSION_AULA = 'ee35af80e8';
 let ultimoChequeo = 0;
 function sePuedeRecargar() {
   if (gr) return false;                                  // grabador abierto

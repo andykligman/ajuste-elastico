@@ -2448,14 +2448,16 @@ function rebotarSoloAlumnos() {
   document.getElementById('solo-alumnos')?.remove();
   const d = document.createElement('div');
   d.id = 'solo-alumnos';
-  d.innerHTML = `<div class="sa-caja" role="dialog" aria-modal="true"><p>Solo para alumnos del programa Ajuste Elástico</p><button class="primario" type="button">Entendido</button></div>`;
-  d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('button')) d.remove(); });
+  d.innerHTML = `<div class="sa-caja" role="dialog" aria-modal="true"><button class="sa-cerrar" type="button" aria-label="Cerrar">✕</button>
+    <p>Solo para alumnos del programa Ajuste Elástico</p>
+    ${waGratis(`Hola Andy! Vengo del entrenamiento gratuito de ${GR ? GR.tema : ''} y quiero comenzar con el programa`, 'Escribime y comenzamos!', 'resp-wa sa-wa')}</div>`;
+  d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('.sa-cerrar')) d.remove(); else if (ev.target.closest('.sa-wa')) setTimeout(() => d.remove(), 300); });
   document.body.appendChild(d);
 }
 document.addEventListener('click', ev => {
   if (!esGratis) return;
   const a = ev.target.closest('a[href*="wa.me"], [data-accion*="whatsapp"], [data-wa]');
-  if (!a || a.closest('.gm-cta, .gratis-cerrado')) return;
+  if (!a || a.closest('.gm-cta, .gratis-cerrado, #solo-alumnos')) return;
   ev.preventDefault(); ev.stopPropagation();
   rebotarSoloAlumnos();
 }, true);
