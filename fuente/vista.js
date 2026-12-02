@@ -1036,7 +1036,7 @@ function tarjetaHTML(st, e, p) {
     ${seguimientoHTML(st, p)}
     ${p.verYSeguir && !p.soloVer ? (sig ? `<div class="seguir"><button class="primario" data-visto-seguir="${p.id}"><span>${hecho(st, p.id) ? 'Seguir' : 'Ya lo vi, siguiente'}</span>${ICONO.abajo}</button></div>` : !hecho(st, p.id) ? `<div class="seguir"><button class="primario" data-visto-seguir="${p.id}"><span>Ya lo vi</span>${ICONO.check}</button></div>` : '') : p.soloVer ? '' : seguirAlLado ? `<div class="fila-resp"><div class="fila-fila">${respuestaHTML(sel, p)}${sel.embed ? '' : botonSeguir}</div><button class="link cambiar-op" data-cambiar="${p.id}">Cambiar respuesta</button></div>` : preguntaHTML(st, p)}
     ${recPendiente ? `<div class="seguir"><button class="primario" data-rec-ok="${p.id}">Ok</button></div>` : ''}
-    ${respondido && !recPendiente && p.entrega && !sel?.saltea && sel?.nivel !== 'cuesta' && !esLlamada ? envioHTML(st, p) : ''}
+    ${respondido && !recPendiente && p.entrega && !sel?.saltea && sel?.nivel !== 'cuesta' && !esLlamada ? (esGratis ? envioGratisHTML() : envioHTML(st, p)) : ''}
     ${p.soloVer ? '' : sel?.embed && !cambiando.has(p.id) ? embedHTML(sel.embed) + (seguirAlLado ? botonSeguir : '') : ''}
     ${p.soloVer || p.verYSeguir || recPendiente ? '' : sel?.nivel === 'cuesta' && !cambiando.has(p.id) ? `<div class="seguir seguir-cuesta">${pideAyuda(sel) ? '' : escribimeHTML(p)}${sig ? `<button class="secundario" data-abrir="${sig.id}">Seguir igual</button>` : ''}</div>`
       : !seguirAlLado && respondido && sig ? `<div class="seguir">
@@ -1281,7 +1281,7 @@ function caminoHTML(st, e) {
     ${cuerpo}
     ${verTodo ? '' : despues ? `<button class="mas-pasos" data-accion="ver-todo">Ver ${plural(despues, 'paso más', 'pasos más')} de este módulo</button>`
       : otrosDespues ? `<button class="mas-pasos" data-accion="ver-todo">Ver los módulos que siguen</button>` : ''}
-    ${bloq.length && (verTodo || !despues) ? `<div class="etapa-bloq" style="--mc:${MODULOS[bloq[0]].color}">${ICONO.candado}<p><small>${esc(MODULOS[bloq[0]].titulo)}</small><strong>${esc(MODULOS[bloq[0]].nombre)}</strong>Te lo habilito cuando llegue el momento.</p></div>` : ''}
+    ${bloq.length && !esGratis && (verTodo || !despues) ? `<div class="etapa-bloq" style="--mc:${MODULOS[bloq[0]].color}">${ICONO.candado}<p><small>${esc(MODULOS[bloq[0]].titulo)}</small><strong>${esc(MODULOS[bloq[0]].nombre)}</strong>Te lo habilito cuando llegue el momento.</p></div>` : ''}
     ${proximas.map(et => `<section class="mod-bloque mod-pronto" style="--mc:${MODULOS[MODULO_DE[et.id]].color}">${bannerModulo(MODULO_DE[et.id], et, 'Muy pronto')}</section>`).join('')}
     ${verTodo ? cerradas.map(et => `<div class="etapa-label"><h3>${esc(et.titulo)}</h3><p>Se abre cuando llegues a la clase 4</p></div>`).join('') + `<div class="meta"><span>${ICONO.check}</span><p>Fin del módulo 1</p></div>` : ''}
   </div>`;
@@ -1290,6 +1290,7 @@ function caminoHTML(st, e) {
 function bannerModulo(m, et, sub) {
   const M = MODULOS[m];
   if (esLlamada) return `<div class="mod-banner"><small>Entrenamiento gratuito</small><h2>Arpegios base</h2></div>`;
+  if (esGratis) return `<div class="mod-banner"><small>Entrenamiento gratuito · hasta el ${fechaGratis()}</small><h2>Unidades rítmicas</h2></div>`;
   // Ya leyó los objetivos del módulo: queda solo «Módulo N»
   const obj = !sub && PROGRAMA.pasos.find(p => p.hojaDeRuta && MODULO_DE[p.etapa] === m);
   if (obj && ST && hecho(ST, obj.id)) return `<div class="mod-banner mod-banner-chico"><h2>${esc(M.titulo)}</h2></div>`;
@@ -1428,6 +1429,7 @@ function celebrarModulo(m, alCerrar) {
   el.querySelector('[data-pm]').focus();
 }
 function quizasCelebrar() {
+  if (esGratis) return;
   if ((modo !== 'alumno' && modo !== 'admin-prueba') || !ST || !abierto || !PASO[abierto]) return;
   const m = MODULO_DE[PASO[abierto].etapa];
   if (m > 0 && !moduloVisto(m)) celebrarModulo(m);
@@ -1437,8 +1439,8 @@ function quizasCelebrar() {
 function vistaHTML(st, e, animar) {
   const extrasPend = (st.extras || []).filter(x => !x.hecho);
   return `<header class="hero">
-      <p class="hero-prog">${esc(PROGRAMA.programa)}${st.standard ? `<span>Tu standard: ${esc(st.standard)}</span>` : ''}<span class="hero-botones">${esLlamada ? '' : `<button class="boton-mapa" data-accion="intro">${ICONO.idea}Cómo funciona</button>`}<button class="boton-mapa" data-accion="mapa">${ICONO_MAPA}<span>Ver el mapa</span></button>${(st.clases || []).length && !esLlamada ? `<button class="boton-mapa" data-accion="clases">${ICONO_CLASES}<span>Resúmenes de clase</span>${hayClaseNueva(st) ? '<i class="punto-nuevo" aria-label="Nuevo"></i>' : ''}</button>` : ''}</span></p>
-      <h1>${esLlamada ? (typeof QUIEN !== 'undefined' && QUIEN ? `Hola, ${esc(QUIEN.nombre.split(' ')[0])}!` : 'Hola!') : `Hola, ${esc(st.nombre.split(' ')[0])}`}</h1>
+      <p class="hero-prog">${esc(PROGRAMA.programa)}${st.standard ? `<span>Tu standard: ${esc(st.standard)}</span>` : ''}<span class="hero-botones">${esLlamada || esGratis ? '' : `<button class="boton-mapa" data-accion="intro">${ICONO.idea}Cómo funciona</button>`}${esGratis ? '' : `<button class="boton-mapa" data-accion="mapa">${ICONO_MAPA}<span>Ver el mapa</span></button>`}${(st.clases || []).length && !esLlamada ? `<button class="boton-mapa" data-accion="clases">${ICONO_CLASES}<span>Resúmenes de clase</span>${hayClaseNueva(st) ? '<i class="punto-nuevo" aria-label="Nuevo"></i>' : ''}</button>` : ''}</span></p>
+      <h1>${esGratis ? 'Hola!' : esLlamada ? (typeof QUIEN !== 'undefined' && QUIEN ? `Hola, ${esc(QUIEN.nombre.split(' ')[0])}!` : 'Hola!') : `Hola, ${esc(st.nombre.split(' ')[0])}`}</h1>
       ${!esLlamada && e.tipo === 'pausa' ? `<div class="estado estado-pausa"><strong>${titularEstado(e)}</strong><span>${esc(bajadaEstado(st, e))}</span></div>` : ''}
     </header>
     ${(st.clases || []).length && !esLlamada ? claseHTML(st, clasesOrdenadas(st)[0], true) : ''}
@@ -1447,7 +1449,7 @@ function vistaHTML(st, e, animar) {
       <label class="extra"><input type="checkbox" data-extra="${esc(x.id)}"><span><strong>${esc(x.titulo)}</strong>${x.detalle ? `<br><span class="suave">${esc(x.detalle)}</span>` : ''}</span></label>`).join('')}</section>` : ''}
     ${instalarAppHTML()}
     ${caminoHTML(st, e)}
-    ${esLlamada ? (PASOS_LLAMADA.every(id => hecho(st, id)) ? `<div class="ll-fin"><b>¡Buenísimo!</b><span>Ya estás listo para tu llamada conmigo.</span><span>Escribime un mensaje por WhatsApp y contame qué te pareció todo esto 😉</span>${waLlamada('resp-wa ll-fin-wa')}</div>` : '') : selectorModulosHTML(st, e)}
+    ${esLlamada ? (PASOS_LLAMADA.every(id => hecho(st, id)) ? `<div class="ll-fin"><b>¡Buenísimo!</b><span>Ya estás listo para tu llamada conmigo.</span><span>Escribime un mensaje por WhatsApp y contame qué te pareció todo esto 😉</span>${waLlamada('resp-wa ll-fin-wa')}</div>` : '') : esGratis ? gratisMasHTML(st) : selectorModulosHTML(st, e)}
     ${modo === 'alumno' ? `<p class="salir-pie"><span>${esc(st.nombre)}</span> · <button class="link suave" data-accion="salir">Salir de mi cuenta</button></p>` : ''}
 `;
 }
@@ -1947,7 +1949,7 @@ function renderAlumno(animar) {
   }
   enlazarAlumno();
   enlazarFormStandard();
-  if (animar && (modo === 'alumno' || (esDemo && !esLlamada)) && !introVista()) { introPendiente = true; setTimeout(mostrarIntro, 300); }
+  if (animar && (modo === 'alumno' || (esDemo && !esLlamada && !esGratis)) && !introVista()) { introPendiente = true; setTimeout(mostrarIntro, 300); }
   if (animar) { decidirPanel(); setTimeout(() => irA(abierto, false), 80); }
   if (modo.startsWith('admin-')) urlAdmin();
 }
@@ -2394,3 +2396,44 @@ function verVideoAdmin(al, pasoId, i, alMarcar) {
 function videosNuevos(al) { return Object.values(al.prog || {}).reduce((n, x) => n + (x.videos || []).filter(v => !v.visto).length, 0); }
 // Si abre el video de una tanda, la animación se pausa para que no siga sola mientras mira
 document.addEventListener('click', ev => { if (ev.target.closest('.stop-boton') && stopTimer) stopAccion(stopTimer.id, 'play'); }, true);
+
+/* ---------- Link ?gratis: entrenamiento gratuito ---------- */
+const fechaGratis = () => { const [, m, d] = GRATIS_HASTA.split('-'); return `${+d}/${+m}`; };
+const waGratis = (txt, label, cls = 'resp-wa') => typeof WHATSAPP_ANDY !== 'undefined' && WHATSAPP_ANDY
+  ? `<a class="${cls}" href="https://wa.me/${WHATSAPP_ANDY}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${ICONO_WA}<span>${esc(label)}</span></a>` : '';
+const tituloDe = p => p.titulo || (p.video && VIDEOS[p.video.id]) || 'Paso';
+// Después de «Me sale»: el video lo manda por WhatsApp (no tiene cuenta para subirlo)
+function envioGratisHTML() {
+  return `<div class="gratis-envio"><p>Grabate y mandame el video por WhatsApp, que te lo devuelvo con una corrección 😉</p>
+    ${waGratis('Hola Andy! Te mando mi impro con unidades rítmicas del entrenamiento gratuito 🎥', 'Mandame el video por WhatsApp')}</div>`;
+}
+// Abajo del paso: todo el programa, con candado, para que se vea que hay mucho más
+function gratisMasHTML(st) {
+  const ver = p => !p.soloLlamada && !p.opcional && !p.hojaDeRuta;
+  const total = PASOS_TODOS.filter(ver).length;
+  const mods = MODULOS.map(M => {
+    const ps = PASOS_TODOS.filter(p => ver(p) && MODULO_DE[p.etapa] === M.n);
+    const tieneGratis = ps.some(p => PASOS_GRATIS.includes(p.id));
+    const lista = tieneGratis ? `<ol class="gm-pasos">${ps.map(p => {
+      const ab = PASOS_GRATIS.includes(p.id);
+      return `<li class="${ab ? 'gm-abierto' : ''}">${ab ? ICONO.check : ICONO.candado}<span>${esc(tituloDe(p))}</span>${ab ? '<em>Lo tenés abierto</em>' : ''}</li>`;
+    }).join('')}</ol>` : '';
+    const cuenta = !ps.length ? 'Muy pronto' : `${ps.length} ${ps.length === 1 ? 'paso' : 'pasos'}`;
+    return `<div class="gm-mod ${tieneGratis ? 'gm-mod-abierto' : ''}" style="--mc:${M.color}">
+      <div class="gm-cab">${tieneGratis ? '' : ICONO.candado}<p><small>${esc(M.titulo)}</small><strong>${esc(M.nombre)}</strong></p><span>${cuenta}</span></div>${lista}</div>`;
+  }).join('');
+  return `<section class="gratis-mas" aria-label="Lo que hay en el programa">
+    <h3>Esto es un pedacito de Ajuste Elástico</h3>
+    <p class="gm-intro">El programa tiene <b>${MODULOS.length} módulos</b> y <b>${total} pasos</b> como este. En el entrenamiento gratuito tenés abierto uno solo, hasta el ${fechaGratis()}.</p>
+    <div class="gm-lista">${mods}</div>
+    <div class="gm-cta"><p>Si te copa y querés seguir con todo el programa, escribime y lo charlamos.</p>
+      ${waGratis('Hola Andy! Hice el entrenamiento gratuito de unidades rítmicas y me interesa el programa completo', 'Escribime por WhatsApp')}</div>
+  </section>`;
+}
+// Pasada la fecha, el link muestra solo esto
+function renderGratisCerrado() {
+  app().innerHTML = `<div class="gratis-cerrado"><div class="gc-caja">${LOGO}
+    <h1>El entrenamiento gratuito terminó</h1>
+    <p>Estuvo abierto hasta el ${fechaGratis()}. Si lo hiciste y querés seguir, o te lo perdiste y te interesa el programa, escribime 😉</p>
+    ${waGratis('Hola Andy! Vengo del entrenamiento gratuito de unidades rítmicas', 'Escribime por WhatsApp')}</div></div>`;
+}

@@ -2210,6 +2210,42 @@ body.barra-ver .panel-video{top:var(--barra-h,0px)}
 @media (min-width:1000px){body.barra-ver .panel-video{height:calc(100vh - var(--barra-h,0px))}}
 @media (prefers-reduced-motion:reduce){body.barra-fija .barra,.panel-video{transition:none}}
 
+/* Link ?gratis */
+.gratis-envio{margin:14px 0 4px;padding:14px 16px;border:1px solid var(--linea);border-radius:14px;background:var(--sup)}
+.gratis-envio p{margin:0 0 10px;font-size:15px}
+.gratis-mas{margin:40px 0 20px}
+.gratis-mas h3{font-family:var(--display);font-weight:600;font-size:22px;margin:0 0 6px;color:var(--tinta)}
+.gm-intro{margin:0 0 16px;color:var(--gris);font-size:15.5px;line-height:1.5}
+.gm-intro b{color:var(--tinta);font-weight:600}
+.gm-lista{display:grid;gap:10px}
+.gm-mod{position:relative;overflow:hidden;border:1px solid var(--linea);border-radius:14px;background:var(--sup)}
+.gm-mod::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#3A3D45}
+.gm-mod-abierto{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 7%,var(--sup))}
+.gm-mod-abierto::before{background:var(--mc)}
+.gm-cab{display:flex;align-items:center;gap:12px;padding:12px 16px 12px 18px}
+.gm-cab>svg{width:20px;height:20px;flex:none;color:var(--gris)}
+.gm-cab p{margin:0;flex:1;min-width:0}
+.gm-cab small{display:block;font:600 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--gris)}
+.gm-mod-abierto .gm-cab small{color:var(--mc)}
+.gm-cab strong{font-family:var(--display);font-weight:600;font-size:16px;color:var(--tinta)}
+.gm-mod:not(.gm-mod-abierto) .gm-cab strong{color:var(--gris)}
+.gm-cab>span{font-size:13px;color:var(--gris);white-space:nowrap}
+.gm-pasos{list-style:none;margin:0;padding:0 16px 12px 18px;display:grid;gap:2px}
+.gm-pasos li{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:14.5px;color:var(--gris);border-top:1px solid var(--linea)}
+.gm-pasos li svg{width:15px;height:15px;flex:none;opacity:.8}
+.gm-pasos li span{flex:1;min-width:0}
+.gm-pasos li.gm-abierto{color:var(--tinta);font-weight:600}
+.gm-pasos li.gm-abierto svg{color:var(--mc);opacity:1}
+.gm-pasos li em{font-style:normal;font-size:12px;font-weight:600;color:var(--mc);white-space:nowrap}
+.gm-cta{margin-top:18px;padding:16px;border-radius:14px;background:#16213A;border:1px solid #3A4F7A}
+.gm-cta p{margin:0 0 12px;font-size:15.5px}
+.gratis-cerrado{min-height:100vh;display:grid;place-items:center;padding:24px;background:#16213A}
+.gc-caja{max-width:440px;text-align:center}
+.gc-caja>svg{width:170px;height:auto;margin:0 auto 22px;display:block}
+.gc-caja h1{font-family:var(--display);font-size:26px;margin:0 0 12px}
+.gc-caja p{color:#C9D2E6;font-size:16px;line-height:1.5;margin:0 0 20px}
+.gc-caja .resp-wa{display:inline-flex}
+
 .como{font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .como-listo,.como-casi{background:var(--azul-claro);color:var(--azul-txt)}
 .como-cuesta{background:var(--oxido-claro);color:var(--oxido-txt)}
@@ -3741,6 +3777,16 @@ const COLS = ['min', 'esp', 'ideal'];
 /* Link ?llamada: solo los primeros dos videos (arpegios base) y la animación de cuerdas, con el doc de Previa técnica */
 const PASOS_LLAMADA = ['p2', 'p3', 'p3c', 'p4', 'llt1', 'llfin', 'llt2'];
 if (!new URLSearchParams(location.search).has('llamada')) PROGRAMA.pasos = PROGRAMA.pasos.filter(p => !p.soloLlamada);
+/* Link ?gratis: entrenamiento gratuito sin usuario. Abre un solo paso; el resto del programa se ve con candado.
+   Se cierra solo después de GRATIS_HASTA (fin del día, hora de Buenos Aires). Para otra tanda, cambiar la fecha. */
+const PASOS_GRATIS = ['r7'];
+const GRATIS_HASTA = '2026-12-14';
+const gratisVencido = () => Date.now() > new Date(GRATIS_HASTA + 'T23:59:59-03:00').getTime();
+const PASOS_TODOS = PROGRAMA.pasos.slice();   // para mostrar con candado lo que hay en el programa
+if (new URLSearchParams(location.search).has('gratis')) {
+  PROGRAMA.pasos = PROGRAMA.pasos.filter(p => PASOS_GRATIS.includes(p.id));
+  for (const k in PROGRAMA.esperado) for (const c of ['min', 'esp', 'ideal']) if (PROGRAMA.esperado[k][c]) PROGRAMA.esperado[k][c] = PROGRAMA.esperado[k][c].filter(id => PASOS_GRATIS.includes(id));
+}
 if (new URLSearchParams(location.search).has('llamada')) {
   PROGRAMA.pasos = PROGRAMA.pasos.filter(p => PASOS_LLAMADA.includes(p.id));
   for (const k in PROGRAMA.esperado) for (const c of COLS) if (PROGRAMA.esperado[k][c]) PROGRAMA.esperado[k][c] = PROGRAMA.esperado[k][c].filter(id => PASOS_LLAMADA.includes(id));
@@ -3770,7 +3816,7 @@ const MODULOS = [
 ];
 const sinModulos = st => st.modulos === undefined || st.modulos === null || st.modulos === '';
 // En la vista de prueba del panel se ve todo abierto
-const moduloHabilitado = (st, n) => (typeof modo !== 'undefined' && modo === 'admin-prueba' && !(typeof esLlamada !== 'undefined' && esLlamada)) || sinModulos(st) || String(st.modulos).includes(String(n));
+const moduloHabilitado = (st, n) => (typeof modo !== 'undefined' && modo === 'admin-prueba' && !(typeof esLlamada !== 'undefined' && esLlamada) && !(typeof esGratis !== 'undefined' && esGratis)) || sinModulos(st) || String(st.modulos).includes(String(n));
 const pasoHabilitado = (st, id) => moduloHabilitado(st, MODULO_DE[PASO[id].etapa]);
 
 const hecho = (st, id) => !!(st.prog[id] && st.prog[id].hecho && st.prog[id].como !== 'cuesta');
@@ -3965,15 +4011,16 @@ const params = new URLSearchParams(location.search);
 /* En el panel la dirección dice dónde estás (alumno, vista de alumno, paso), así recargar te deja en el mismo lugar */
 // ?demo: la vista de alumno de prueba sin clave (se guarda en este aparato, con «Reiniciar»)
 const esLlamada = params.has('llamada');            // quienes tienen la llamada conmigo: presentación + módulo 0
-const esDemo = params.has('demo') || esLlamada;
-const clavePrueba = () => esLlamada ? 'mapaAE_llamada' : esDemo ? 'mapaAE_demo' : 'mapaAE_prueba';
-const codPrueba = () => esLlamada ? '__llamada' : esDemo ? '__demo' : '__prueba';
+const esGratis = params.has('gratis');              // entrenamiento gratuito: un solo paso abierto, sin usuario, con fecha de cierre
+const esDemo = params.has('demo') || esLlamada || esGratis;
+const clavePrueba = () => esLlamada ? 'mapaAE_llamada' : esGratis ? 'mapaAE_gratis' : esDemo ? 'mapaAE_demo' : 'mapaAE_prueba';
+const codPrueba = () => esLlamada ? '__llamada' : esGratis ? '__gratis' : esDemo ? '__demo' : '__prueba';
 let vistaAdm = params.has('llamadas') ? 'llamadas' : 'alumnos';   // solapa del panel
 let DESTINO = params.has('admin') ? { alumno: params.get('alumno'), ver: params.get('ver'), prueba: params.has('prueba'), paso: params.get('paso') } : null;
 function urlAdmin() {
   if (modo === 'admin' && !(vistaAdm === 'llamadas' && !elegido)) nav(elegido && elegido !== '__nuevo' ? `?admin&alumno=${encodeURIComponent(elegido)}` : '?admin');
   else if (modo === 'admin-vista') nav(`?admin&ver=${encodeURIComponent(ST.codigo)}${abierto ? '&paso=' + abierto : ''}`);
-  else if (modo === 'admin-prueba') { nav(`${esLlamada ? '?llamada&aula' : esDemo ? '?demo' : '?admin&prueba'}${abierto ? '&paso=' + abierto : ''}`); try { localStorage.setItem(clavePrueba(), JSON.stringify(ST)); if (esLlamada) { localStorage.setItem('mapaAE_llamada_aula', '1'); localStorage.setItem('mapaAE_llamada_paso', abierto || ''); } } catch (e) {} if (esLlamada) reportarLlamada(); }
+  else if (modo === 'admin-prueba') { nav(`${esLlamada ? '?llamada&aula' : esGratis ? '?gratis' : esDemo ? '?demo' : '?admin&prueba'}${abierto ? '&paso=' + abierto : ''}`); try { localStorage.setItem(clavePrueba(), JSON.stringify(ST)); if (esLlamada) { localStorage.setItem('mapaAE_llamada_aula', '1'); localStorage.setItem('mapaAE_llamada_paso', abierto || ''); } } catch (e) {} if (esLlamada) reportarLlamada(); }
   else if (modo === 'admin' && vistaAdm === 'llamadas' && !elegido) nav('?admin&llamadas');
 }
 function aplicarDestino() {
@@ -3981,7 +4028,7 @@ function aplicarDestino() {
   if (d.ver) { const a = LISTA.find(x => x.codigo === d.ver); if (a) { ST = clonar(a); modo = 'admin-vista'; abierto = d.paso; renderAlumno(true); return true; } }
   if (d.prueba) {
     let guardado = null; try { guardado = JSON.parse(localStorage.getItem(clavePrueba()) || 'null'); } catch (e) {}
-    ST = guardado || Object.assign(alumnoVacio(esLlamada ? 'Invitado' : 'Alumno de prueba', 2, hoyISO()), { codigo: codPrueba(), ...(esLlamada ? { modulos: '0' } : {}) });
+    ST = guardado || Object.assign(alumnoVacio(esLlamada || esGratis ? 'Invitado' : 'Alumno de prueba', 2, hoyISO()), { codigo: codPrueba(), ...(esLlamada ? { modulos: '0' } : esGratis ? { modulos: '3' } : {}) });
     if (esLlamada && QUIEN) ST.nombre = QUIEN.nombre;
     modo = 'admin-prueba'; abierto = d.paso; renderAlumno(true); return true;
   }
@@ -5134,7 +5181,7 @@ function tarjetaHTML(st, e, p) {
     ${seguimientoHTML(st, p)}
     ${p.verYSeguir && !p.soloVer ? (sig ? `<div class="seguir"><button class="primario" data-visto-seguir="${p.id}"><span>${hecho(st, p.id) ? 'Seguir' : 'Ya lo vi, siguiente'}</span>${ICONO.abajo}</button></div>` : !hecho(st, p.id) ? `<div class="seguir"><button class="primario" data-visto-seguir="${p.id}"><span>Ya lo vi</span>${ICONO.check}</button></div>` : '') : p.soloVer ? '' : seguirAlLado ? `<div class="fila-resp"><div class="fila-fila">${respuestaHTML(sel, p)}${sel.embed ? '' : botonSeguir}</div><button class="link cambiar-op" data-cambiar="${p.id}">Cambiar respuesta</button></div>` : preguntaHTML(st, p)}
     ${recPendiente ? `<div class="seguir"><button class="primario" data-rec-ok="${p.id}">Ok</button></div>` : ''}
-    ${respondido && !recPendiente && p.entrega && !sel?.saltea && sel?.nivel !== 'cuesta' && !esLlamada ? envioHTML(st, p) : ''}
+    ${respondido && !recPendiente && p.entrega && !sel?.saltea && sel?.nivel !== 'cuesta' && !esLlamada ? (esGratis ? envioGratisHTML() : envioHTML(st, p)) : ''}
     ${p.soloVer ? '' : sel?.embed && !cambiando.has(p.id) ? embedHTML(sel.embed) + (seguirAlLado ? botonSeguir : '') : ''}
     ${p.soloVer || p.verYSeguir || recPendiente ? '' : sel?.nivel === 'cuesta' && !cambiando.has(p.id) ? `<div class="seguir seguir-cuesta">${pideAyuda(sel) ? '' : escribimeHTML(p)}${sig ? `<button class="secundario" data-abrir="${sig.id}">Seguir igual</button>` : ''}</div>`
       : !seguirAlLado && respondido && sig ? `<div class="seguir">
@@ -5379,7 +5426,7 @@ function caminoHTML(st, e) {
     ${cuerpo}
     ${verTodo ? '' : despues ? `<button class="mas-pasos" data-accion="ver-todo">Ver ${plural(despues, 'paso más', 'pasos más')} de este módulo</button>`
       : otrosDespues ? `<button class="mas-pasos" data-accion="ver-todo">Ver los módulos que siguen</button>` : ''}
-    ${bloq.length && (verTodo || !despues) ? `<div class="etapa-bloq" style="--mc:${MODULOS[bloq[0]].color}">${ICONO.candado}<p><small>${esc(MODULOS[bloq[0]].titulo)}</small><strong>${esc(MODULOS[bloq[0]].nombre)}</strong>Te lo habilito cuando llegue el momento.</p></div>` : ''}
+    ${bloq.length && !esGratis && (verTodo || !despues) ? `<div class="etapa-bloq" style="--mc:${MODULOS[bloq[0]].color}">${ICONO.candado}<p><small>${esc(MODULOS[bloq[0]].titulo)}</small><strong>${esc(MODULOS[bloq[0]].nombre)}</strong>Te lo habilito cuando llegue el momento.</p></div>` : ''}
     ${proximas.map(et => `<section class="mod-bloque mod-pronto" style="--mc:${MODULOS[MODULO_DE[et.id]].color}">${bannerModulo(MODULO_DE[et.id], et, 'Muy pronto')}</section>`).join('')}
     ${verTodo ? cerradas.map(et => `<div class="etapa-label"><h3>${esc(et.titulo)}</h3><p>Se abre cuando llegues a la clase 4</p></div>`).join('') + `<div class="meta"><span>${ICONO.check}</span><p>Fin del módulo 1</p></div>` : ''}
   </div>`;
@@ -5388,6 +5435,7 @@ function caminoHTML(st, e) {
 function bannerModulo(m, et, sub) {
   const M = MODULOS[m];
   if (esLlamada) return `<div class="mod-banner"><small>Entrenamiento gratuito</small><h2>Arpegios base</h2></div>`;
+  if (esGratis) return `<div class="mod-banner"><small>Entrenamiento gratuito · hasta el ${fechaGratis()}</small><h2>Unidades rítmicas</h2></div>`;
   // Ya leyó los objetivos del módulo: queda solo «Módulo N»
   const obj = !sub && PROGRAMA.pasos.find(p => p.hojaDeRuta && MODULO_DE[p.etapa] === m);
   if (obj && ST && hecho(ST, obj.id)) return `<div class="mod-banner mod-banner-chico"><h2>${esc(M.titulo)}</h2></div>`;
@@ -5526,6 +5574,7 @@ function celebrarModulo(m, alCerrar) {
   el.querySelector('[data-pm]').focus();
 }
 function quizasCelebrar() {
+  if (esGratis) return;
   if ((modo !== 'alumno' && modo !== 'admin-prueba') || !ST || !abierto || !PASO[abierto]) return;
   const m = MODULO_DE[PASO[abierto].etapa];
   if (m > 0 && !moduloVisto(m)) celebrarModulo(m);
@@ -5535,8 +5584,8 @@ function quizasCelebrar() {
 function vistaHTML(st, e, animar) {
   const extrasPend = (st.extras || []).filter(x => !x.hecho);
   return `<header class="hero">
-      <p class="hero-prog">${esc(PROGRAMA.programa)}${st.standard ? `<span>Tu standard: ${esc(st.standard)}</span>` : ''}<span class="hero-botones">${esLlamada ? '' : `<button class="boton-mapa" data-accion="intro">${ICONO.idea}Cómo funciona</button>`}<button class="boton-mapa" data-accion="mapa">${ICONO_MAPA}<span>Ver el mapa</span></button>${(st.clases || []).length && !esLlamada ? `<button class="boton-mapa" data-accion="clases">${ICONO_CLASES}<span>Resúmenes de clase</span>${hayClaseNueva(st) ? '<i class="punto-nuevo" aria-label="Nuevo"></i>' : ''}</button>` : ''}</span></p>
-      <h1>${esLlamada ? (typeof QUIEN !== 'undefined' && QUIEN ? `Hola, ${esc(QUIEN.nombre.split(' ')[0])}!` : 'Hola!') : `Hola, ${esc(st.nombre.split(' ')[0])}`}</h1>
+      <p class="hero-prog">${esc(PROGRAMA.programa)}${st.standard ? `<span>Tu standard: ${esc(st.standard)}</span>` : ''}<span class="hero-botones">${esLlamada || esGratis ? '' : `<button class="boton-mapa" data-accion="intro">${ICONO.idea}Cómo funciona</button>`}${esGratis ? '' : `<button class="boton-mapa" data-accion="mapa">${ICONO_MAPA}<span>Ver el mapa</span></button>`}${(st.clases || []).length && !esLlamada ? `<button class="boton-mapa" data-accion="clases">${ICONO_CLASES}<span>Resúmenes de clase</span>${hayClaseNueva(st) ? '<i class="punto-nuevo" aria-label="Nuevo"></i>' : ''}</button>` : ''}</span></p>
+      <h1>${esGratis ? 'Hola!' : esLlamada ? (typeof QUIEN !== 'undefined' && QUIEN ? `Hola, ${esc(QUIEN.nombre.split(' ')[0])}!` : 'Hola!') : `Hola, ${esc(st.nombre.split(' ')[0])}`}</h1>
       ${!esLlamada && e.tipo === 'pausa' ? `<div class="estado estado-pausa"><strong>${titularEstado(e)}</strong><span>${esc(bajadaEstado(st, e))}</span></div>` : ''}
     </header>
     ${(st.clases || []).length && !esLlamada ? claseHTML(st, clasesOrdenadas(st)[0], true) : ''}
@@ -5545,7 +5594,7 @@ function vistaHTML(st, e, animar) {
       <label class="extra"><input type="checkbox" data-extra="${esc(x.id)}"><span><strong>${esc(x.titulo)}</strong>${x.detalle ? `<br><span class="suave">${esc(x.detalle)}</span>` : ''}</span></label>`).join('')}</section>` : ''}
     ${instalarAppHTML()}
     ${caminoHTML(st, e)}
-    ${esLlamada ? (PASOS_LLAMADA.every(id => hecho(st, id)) ? `<div class="ll-fin"><b>¡Buenísimo!</b><span>Ya estás listo para tu llamada conmigo.</span><span>Escribime un mensaje por WhatsApp y contame qué te pareció todo esto 😉</span>${waLlamada('resp-wa ll-fin-wa')}</div>` : '') : selectorModulosHTML(st, e)}
+    ${esLlamada ? (PASOS_LLAMADA.every(id => hecho(st, id)) ? `<div class="ll-fin"><b>¡Buenísimo!</b><span>Ya estás listo para tu llamada conmigo.</span><span>Escribime un mensaje por WhatsApp y contame qué te pareció todo esto 😉</span>${waLlamada('resp-wa ll-fin-wa')}</div>` : '') : esGratis ? gratisMasHTML(st) : selectorModulosHTML(st, e)}
     ${modo === 'alumno' ? `<p class="salir-pie"><span>${esc(st.nombre)}</span> · <button class="link suave" data-accion="salir">Salir de mi cuenta</button></p>` : ''}
 `;
 }
@@ -6045,7 +6094,7 @@ function renderAlumno(animar) {
   }
   enlazarAlumno();
   enlazarFormStandard();
-  if (animar && (modo === 'alumno' || (esDemo && !esLlamada)) && !introVista()) { introPendiente = true; setTimeout(mostrarIntro, 300); }
+  if (animar && (modo === 'alumno' || (esDemo && !esLlamada && !esGratis)) && !introVista()) { introPendiente = true; setTimeout(mostrarIntro, 300); }
   if (animar) { decidirPanel(); setTimeout(() => irA(abierto, false), 80); }
   if (modo.startsWith('admin-')) urlAdmin();
 }
@@ -6493,10 +6542,52 @@ function videosNuevos(al) { return Object.values(al.prog || {}).reduce((n, x) =>
 // Si abre el video de una tanda, la animación se pausa para que no siga sola mientras mira
 document.addEventListener('click', ev => { if (ev.target.closest('.stop-boton') && stopTimer) stopAccion(stopTimer.id, 'play'); }, true);
 
+/* ---------- Link ?gratis: entrenamiento gratuito ---------- */
+const fechaGratis = () => { const [, m, d] = GRATIS_HASTA.split('-'); return `${+d}/${+m}`; };
+const waGratis = (txt, label, cls = 'resp-wa') => typeof WHATSAPP_ANDY !== 'undefined' && WHATSAPP_ANDY
+  ? `<a class="${cls}" href="https://wa.me/${WHATSAPP_ANDY}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${ICONO_WA}<span>${esc(label)}</span></a>` : '';
+const tituloDe = p => p.titulo || (p.video && VIDEOS[p.video.id]) || 'Paso';
+// Después de «Me sale»: el video lo manda por WhatsApp (no tiene cuenta para subirlo)
+function envioGratisHTML() {
+  return `<div class="gratis-envio"><p>Grabate y mandame el video por WhatsApp, que te lo devuelvo con una corrección 😉</p>
+    ${waGratis('Hola Andy! Te mando mi impro con unidades rítmicas del entrenamiento gratuito 🎥', 'Mandame el video por WhatsApp')}</div>`;
+}
+// Abajo del paso: todo el programa, con candado, para que se vea que hay mucho más
+function gratisMasHTML(st) {
+  const ver = p => !p.soloLlamada && !p.opcional && !p.hojaDeRuta;
+  const total = PASOS_TODOS.filter(ver).length;
+  const mods = MODULOS.map(M => {
+    const ps = PASOS_TODOS.filter(p => ver(p) && MODULO_DE[p.etapa] === M.n);
+    const tieneGratis = ps.some(p => PASOS_GRATIS.includes(p.id));
+    const lista = tieneGratis ? `<ol class="gm-pasos">${ps.map(p => {
+      const ab = PASOS_GRATIS.includes(p.id);
+      return `<li class="${ab ? 'gm-abierto' : ''}">${ab ? ICONO.check : ICONO.candado}<span>${esc(tituloDe(p))}</span>${ab ? '<em>Lo tenés abierto</em>' : ''}</li>`;
+    }).join('')}</ol>` : '';
+    const cuenta = !ps.length ? 'Muy pronto' : `${ps.length} ${ps.length === 1 ? 'paso' : 'pasos'}`;
+    return `<div class="gm-mod ${tieneGratis ? 'gm-mod-abierto' : ''}" style="--mc:${M.color}">
+      <div class="gm-cab">${tieneGratis ? '' : ICONO.candado}<p><small>${esc(M.titulo)}</small><strong>${esc(M.nombre)}</strong></p><span>${cuenta}</span></div>${lista}</div>`;
+  }).join('');
+  return `<section class="gratis-mas" aria-label="Lo que hay en el programa">
+    <h3>Esto es un pedacito de Ajuste Elástico</h3>
+    <p class="gm-intro">El programa tiene <b>${MODULOS.length} módulos</b> y <b>${total} pasos</b> como este. En el entrenamiento gratuito tenés abierto uno solo, hasta el ${fechaGratis()}.</p>
+    <div class="gm-lista">${mods}</div>
+    <div class="gm-cta"><p>Si te copa y querés seguir con todo el programa, escribime y lo charlamos.</p>
+      ${waGratis('Hola Andy! Hice el entrenamiento gratuito de unidades rítmicas y me interesa el programa completo', 'Escribime por WhatsApp')}</div>
+  </section>`;
+}
+// Pasada la fecha, el link muestra solo esto
+function renderGratisCerrado() {
+  app().innerHTML = `<div class="gratis-cerrado"><div class="gc-caja">${LOGO}
+    <h1>El entrenamiento gratuito terminó</h1>
+    <p>Estuvo abierto hasta el ${fechaGratis()}. Si lo hiciste y querés seguir, o te lo perdiste y te interesa el programa, escribime 😉</p>
+    ${waGratis('Hola Andy! Vengo del entrenamiento gratuito de unidades rítmicas', 'Escribime por WhatsApp')}</div></div>`;
+}
+
 // El logo vuelve al inicio de donde estás: la presentación en el link de la llamada, la demo en la demo,
 // el panel solo si sos admin, y si sos alumno tu propia aula (nunca la vista de prueba del admin)
 function inicioMarca() {
   if (esLlamada) return '?llamada';
+  if (esGratis) return '?gratis';
   if (esDemo) return '?demo';
   if (modo === 'admin' || modo.startsWith('admin-')) return '?admin';
   return location.pathname + location.search.replace(/[?&]paso=[^&]*/, '').replace(/^&/, '?');
@@ -6505,9 +6596,9 @@ function barra(nombre) {
   return `<header class="barra">
     <a class="marca" href="${esc(inicioMarca())}" aria-label="Ajuste Elástico, ir al inicio">${LOGO}</a>
     <div class="barra-der">
-      ${esLlamada && modo === 'admin-prueba' ? `<button class="link" data-accion="presentacion">Presentación</button><button class="link" data-accion="reiniciar-llamada" title="Borrar el avance y volver al primer paso (sin repetir la presentación)">Reiniciar</button>` : modo === 'admin-prueba' ? `<span class="chip-prueba"><span class="solo-pc">Vista de </span>prueba</span><button class="link" data-accion="reiniciar-prueba" title="Volver a empezar como alumno nuevo, con la animación de bienvenida">Reiniciar</button>` : ''}
+      ${esLlamada && modo === 'admin-prueba' ? `<button class="link" data-accion="presentacion">Presentación</button><button class="link" data-accion="reiniciar-llamada" title="Borrar el avance y volver al primer paso (sin repetir la presentación)">Reiniciar</button>` : modo === 'admin-prueba' && !esGratis ? `<span class="chip-prueba"><span class="solo-pc">Vista de </span>prueba</span><button class="link" data-accion="reiniciar-prueba" title="Volver a empezar como alumno nuevo, con la animación de bienvenida">Reiniciar</button>` : ''}
       ${modo.startsWith('admin-') && !esDemo ? `<button class="link" data-accion="volver-admin"><span class="solo-pc">Volver al </span>panel</button>` : ''}
-      ${modo.startsWith('admin-') ? '' : `<span class="firma">Andy Kligman</span>`}
+      ${modo.startsWith('admin-') && !esGratis ? '' : `<span class="firma">Andy Kligman</span>`}
       ${modo === 'admin' && nombre ? `<button class="link suave" data-accion="salir">Salir</button>` : ''}
     </div>
   </header>`;
@@ -7441,7 +7532,7 @@ window.addEventListener('resize', () => {
 /* ---------- Actualización sola (app del celu) ----------
    Al volver a la app (o a la pestaña), mira si publicamos algo nuevo. Si hay versión nueva y no está pasando nada
    (grabando, subiendo un video o guardando), recarga sola y vuelve al mismo paso. La sesión y los avances quedan en el aparato. */
-const VERSION_AULA = 'd27b9b9b10';
+const VERSION_AULA = 'bef7f838d6';
 let ultimoChequeo = 0;
 function sePuedeRecargar() {
   if (gr) return false;                                  // grabador abierto
@@ -7483,6 +7574,7 @@ window.addEventListener('focus', () => chequearVersion());
     if (ya) { DESTINO = { prueba: true, paso: paso || null }; nav('?llamada&aula'); aplicarDestino(); return; }
     renderLlamada(); return;
   }
+  if (esGratis && gratisVencido()) { renderGratisCerrado(); return; }
   if (esDemo) { DESTINO = { prueba: true, paso: params.get('paso') }; aplicarDestino(); return; }
   if (params.get('seguimiento')) { const c = params.get('seguimiento'); renderSeguimiento(c); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') renderSeguimiento(c); }); return; }
   if (!location.search && !TOKEN && claveAdmin) { let u = '?admin'; try { u = localStorage.getItem('mapaAE_ultimoAdmin') || u; } catch (e) {} location.replace(location.pathname + u); return; }

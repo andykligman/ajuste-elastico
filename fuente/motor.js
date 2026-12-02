@@ -5,6 +5,16 @@ const COLS = ['min', 'esp', 'ideal'];
 /* Link ?llamada: solo los primeros dos videos (arpegios base) y la animación de cuerdas, con el doc de Previa técnica */
 const PASOS_LLAMADA = ['p2', 'p3', 'p3c', 'p4', 'llt1', 'llfin', 'llt2'];
 if (!new URLSearchParams(location.search).has('llamada')) PROGRAMA.pasos = PROGRAMA.pasos.filter(p => !p.soloLlamada);
+/* Link ?gratis: entrenamiento gratuito sin usuario. Abre un solo paso; el resto del programa se ve con candado.
+   Se cierra solo después de GRATIS_HASTA (fin del día, hora de Buenos Aires). Para otra tanda, cambiar la fecha. */
+const PASOS_GRATIS = ['r7'];
+const GRATIS_HASTA = '2026-12-14';
+const gratisVencido = () => Date.now() > new Date(GRATIS_HASTA + 'T23:59:59-03:00').getTime();
+const PASOS_TODOS = PROGRAMA.pasos.slice();   // para mostrar con candado lo que hay en el programa
+if (new URLSearchParams(location.search).has('gratis')) {
+  PROGRAMA.pasos = PROGRAMA.pasos.filter(p => PASOS_GRATIS.includes(p.id));
+  for (const k in PROGRAMA.esperado) for (const c of ['min', 'esp', 'ideal']) if (PROGRAMA.esperado[k][c]) PROGRAMA.esperado[k][c] = PROGRAMA.esperado[k][c].filter(id => PASOS_GRATIS.includes(id));
+}
 if (new URLSearchParams(location.search).has('llamada')) {
   PROGRAMA.pasos = PROGRAMA.pasos.filter(p => PASOS_LLAMADA.includes(p.id));
   for (const k in PROGRAMA.esperado) for (const c of COLS) if (PROGRAMA.esperado[k][c]) PROGRAMA.esperado[k][c] = PROGRAMA.esperado[k][c].filter(id => PASOS_LLAMADA.includes(id));
@@ -34,7 +44,7 @@ const MODULOS = [
 ];
 const sinModulos = st => st.modulos === undefined || st.modulos === null || st.modulos === '';
 // En la vista de prueba del panel se ve todo abierto
-const moduloHabilitado = (st, n) => (typeof modo !== 'undefined' && modo === 'admin-prueba' && !(typeof esLlamada !== 'undefined' && esLlamada)) || sinModulos(st) || String(st.modulos).includes(String(n));
+const moduloHabilitado = (st, n) => (typeof modo !== 'undefined' && modo === 'admin-prueba' && !(typeof esLlamada !== 'undefined' && esLlamada) && !(typeof esGratis !== 'undefined' && esGratis)) || sinModulos(st) || String(st.modulos).includes(String(n));
 const pasoHabilitado = (st, id) => moduloHabilitado(st, MODULO_DE[PASO[id].etapa]);
 
 const hecho = (st, id) => !!(st.prog[id] && st.prog[id].hecho && st.prog[id].como !== 'cuesta');
