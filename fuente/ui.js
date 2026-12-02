@@ -18,7 +18,7 @@ let DESTINO = params.has('admin') ? { alumno: params.get('alumno'), ver: params.
 function urlAdmin() {
   if (modo === 'admin' && !(vistaAdm === 'llamadas' && !elegido)) nav(elegido && elegido !== '__nuevo' ? `?admin&alumno=${encodeURIComponent(elegido)}` : '?admin');
   else if (modo === 'admin-vista') nav(`?admin&ver=${encodeURIComponent(ST.codigo)}${abierto ? '&paso=' + abierto : ''}`);
-  else if (modo === 'admin-prueba') { nav(`${esLlamada ? '?llamada&aula' : esGratis ? urlGratis() : esDemo ? '?demo' : '?admin&prueba'}${abierto ? '&paso=' + abierto : ''}`); try { localStorage.setItem(clavePrueba(), JSON.stringify(ST)); if (esLlamada) { localStorage.setItem('mapaAE_llamada_aula', '1'); localStorage.setItem('mapaAE_llamada_paso', abierto || ''); } } catch (e) {} if (esLlamada) reportarLlamada(); }
+  else if (modo === 'admin-prueba') { nav(`${esLlamada ? '?llamada&aula' : esGratis ? urlGratis() : esDemo ? '?demo' : '?admin&prueba'}${abierto ? '&paso=' + abierto : ''}`); try { localStorage.setItem(clavePrueba(), JSON.stringify(ST)); if (esLlamada) { localStorage.setItem('mapaAE_llamada_aula', '1'); localStorage.setItem('mapaAE_llamada_paso', abierto || ''); } } catch (e) {} if (esLlamada) reportarLlamada(); if (esGratis) reportarGratis(); }
   else if (modo === 'admin' && vistaAdm === 'llamadas' && !elegido) nav('?admin&llamadas');
 }
 function aplicarDestino() {
@@ -254,6 +254,44 @@ function presVis(v, paso) {
 }
 const presEst = { i: (() => { try { return Math.max(0, +localStorage.getItem('mapaAE_llamada_pres') || 0); } catch (e) { return 0; } })(), visto: false, timer: null };
 const guardarPres = () => { try { localStorage.setItem('mapaAE_llamada_pres', String(presEst.i)); } catch (e) {} reportarLlamada(); };
+/* Entrenamiento gratuito: nombre y mail al entrar; el avance va a la hoja «Gratis» de la planilla */
+let QUIEN_G = esGratis ? leerLocal('mapaAE_gratis_quien') : null;
+let timerGratis = null;
+function reportarGratis() {
+  if (!esGratis || !QUIEN_G) return;
+  clearTimeout(timerGratis);
+  timerGratis = setTimeout(() => {
+    const prog = (ST && ST.prog) || {};
+    llamar('gratis.guardar', { id: QUIEN_G.id + GRATIS_TIPO.slice(0, 8), tipo: GRATIS_TIPO, nombre: QUIEN_G.nombre, email: QUIEN_G.email, paso: abierto || '',
+      hechos: PASOS_GRATIS.filter(k => prog[k] && prog[k].hecho) }).catch(() => {});
+  }, 1200);
+}
+function pedirDatosGratis(luego) {
+  modo = 'llamada';
+  app().innerHTML = `<main class="llamada-full"><div class="pl-pantalla ll-nombre">
+    <div class="ll-logo">${LOGO}</div>
+    <form class="ll-form" novalidate>
+      <h1>Entrenamiento gratuito</h1>
+      <p>Dejame tu nombre y tu mail y arrancamos 😉</p>
+      <label><span>Nombre y apellido</span><input name="nombre" autocomplete="name" autocapitalize="words" required></label>
+      <label><span>Mail</span><input name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" required></label>
+      <p class="ll-error" role="alert"></p>
+      <button class="pl-entrenar" type="submit">Empezar →</button>
+    </form><span></span></div></main>`;
+  const f = app().querySelector('form');
+  f.onsubmit = ev => {
+    ev.preventDefault();
+    const n = f.nombre.value.trim().replace(/\s+/g, ' '), m = f.email.value.trim().toLowerCase();
+    if (n.length < 2) { f.querySelector('.ll-error').textContent = 'Poné tu nombre.'; f.nombre.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) { f.querySelector('.ll-error').textContent = 'Revisá el mail, parece que falta algo.'; f.email.focus(); return; }
+    const cap = t => t.replace(/(^|\s)(\p{L})/gu, (x, e, l) => e + l.toUpperCase());
+    QUIEN_G = { id: Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 8), nombre: cap(n), email: m };
+    guardarLocal('mapaAE_gratis_quien', QUIEN_G);
+    modo = 'admin-prueba';
+    luego(); reportarGratis();
+  };
+  setTimeout(() => f.nombre.focus(), 300);
+}
 /* Quién es el que entró al link de la llamada (nombre y apellido), y su avance para el panel */
 let QUIEN = esLlamada ? leerLocal('mapaAE_llamada_quien') : null;
 let timerLlamada = null;
@@ -1135,6 +1173,7 @@ window.addEventListener('focus', () => chequearVersion());
   }
   if (esGratis && gratisVencido()) { renderGratisCerrado(); return; }
   if (esGratis) chequearGratisAbierto();
+  if (esGratis && !QUIEN_G) { pedirDatosGratis(() => { DESTINO = { prueba: true, paso: params.get('paso') }; aplicarDestino(); }); return; }
   if (esDemo) { DESTINO = { prueba: true, paso: params.get('paso') }; aplicarDestino(); return; }
   if (params.get('seguimiento')) { const c = params.get('seguimiento'); renderSeguimiento(c); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') renderSeguimiento(c); }); return; }
   if (!location.search && !TOKEN && claveAdmin) { let u = '?admin'; try { u = localStorage.getItem('mapaAE_ultimoAdmin') || u; } catch (e) {} location.replace(location.pathname + u); return; }

@@ -2245,6 +2245,10 @@ body.barra-ver .panel-video{top:var(--barra-h,0px)}
 .gc-caja h1{font-family:var(--display);font-size:26px;margin:0 0 12px}
 .gc-caja p{color:#C9D2E6;font-size:16px;line-height:1.5;margin:0 0 20px}
 .gc-caja .resp-wa{display:inline-flex}
+#solo-alumnos{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:rgba(8,11,20,.72)}
+#solo-alumnos .sa-caja{max-width:340px;width:100%;padding:24px 22px 20px;border-radius:16px;background:#16213A;border:1px solid #3A4F7A;text-align:center}
+#solo-alumnos p{margin:0 0 18px;font-family:var(--display);font-weight:600;font-size:19px;line-height:1.35;color:#fff}
+#solo-alumnos button{min-width:160px}
 
 .como{font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .como-listo,.como-casi{background:var(--azul-claro);color:var(--azul-txt)}
@@ -4033,7 +4037,7 @@ let DESTINO = params.has('admin') ? { alumno: params.get('alumno'), ver: params.
 function urlAdmin() {
   if (modo === 'admin' && !(vistaAdm === 'llamadas' && !elegido)) nav(elegido && elegido !== '__nuevo' ? `?admin&alumno=${encodeURIComponent(elegido)}` : '?admin');
   else if (modo === 'admin-vista') nav(`?admin&ver=${encodeURIComponent(ST.codigo)}${abierto ? '&paso=' + abierto : ''}`);
-  else if (modo === 'admin-prueba') { nav(`${esLlamada ? '?llamada&aula' : esGratis ? urlGratis() : esDemo ? '?demo' : '?admin&prueba'}${abierto ? '&paso=' + abierto : ''}`); try { localStorage.setItem(clavePrueba(), JSON.stringify(ST)); if (esLlamada) { localStorage.setItem('mapaAE_llamada_aula', '1'); localStorage.setItem('mapaAE_llamada_paso', abierto || ''); } } catch (e) {} if (esLlamada) reportarLlamada(); }
+  else if (modo === 'admin-prueba') { nav(`${esLlamada ? '?llamada&aula' : esGratis ? urlGratis() : esDemo ? '?demo' : '?admin&prueba'}${abierto ? '&paso=' + abierto : ''}`); try { localStorage.setItem(clavePrueba(), JSON.stringify(ST)); if (esLlamada) { localStorage.setItem('mapaAE_llamada_aula', '1'); localStorage.setItem('mapaAE_llamada_paso', abierto || ''); } } catch (e) {} if (esLlamada) reportarLlamada(); if (esGratis) reportarGratis(); }
   else if (modo === 'admin' && vistaAdm === 'llamadas' && !elegido) nav('?admin&llamadas');
 }
 function aplicarDestino() {
@@ -5598,7 +5602,7 @@ function vistaHTML(st, e, animar) {
   const extrasPend = (st.extras || []).filter(x => !x.hecho);
   return `<header class="hero">
       <p class="hero-prog">${esc(PROGRAMA.programa)}${st.standard ? `<span>Tu standard: ${esc(st.standard)}</span>` : ''}<span class="hero-botones">${esLlamada || esGratis ? '' : `<button class="boton-mapa" data-accion="intro">${ICONO.idea}Cómo funciona</button>`}${esGratis ? '' : `<button class="boton-mapa" data-accion="mapa">${ICONO_MAPA}<span>Ver el mapa</span></button>`}${(st.clases || []).length && !esLlamada ? `<button class="boton-mapa" data-accion="clases">${ICONO_CLASES}<span>Resúmenes de clase</span>${hayClaseNueva(st) ? '<i class="punto-nuevo" aria-label="Nuevo"></i>' : ''}</button>` : ''}</span></p>
-      <h1>${esGratis ? 'Hola!' : esLlamada ? (typeof QUIEN !== 'undefined' && QUIEN ? `Hola, ${esc(QUIEN.nombre.split(' ')[0])}!` : 'Hola!') : `Hola, ${esc(st.nombre.split(' ')[0])}`}</h1>
+      <h1>${esGratis ? (typeof QUIEN_G !== 'undefined' && QUIEN_G ? `Hola, ${esc(QUIEN_G.nombre.split(' ')[0])}!` : 'Hola!') : esLlamada ? (typeof QUIEN !== 'undefined' && QUIEN ? `Hola, ${esc(QUIEN.nombre.split(' ')[0])}!` : 'Hola!') : `Hola, ${esc(st.nombre.split(' ')[0])}`}</h1>
       ${!esLlamada && e.tipo === 'pausa' ? `<div class="estado estado-pausa"><strong>${titularEstado(e)}</strong><span>${esc(bajadaEstado(st, e))}</span></div>` : ''}
     </header>
     ${(st.clases || []).length && !esLlamada ? claseHTML(st, clasesOrdenadas(st)[0], true) : ''}
@@ -6600,6 +6604,23 @@ function chequearGratisAbierto() {
   fetch('gratis.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : {})
     .then(d => { if (d && d[GRATIS_TIPO] === false) renderGratisCerrado(); }).catch(() => {});
 }
+// En los links gratis, los botones de WhatsApp para mandar videos o consultas rebotan: es solo para alumnos.
+// Quedan andando los de «quiero el programa» (abajo de todo y en la pantalla de cierre).
+function rebotarSoloAlumnos() {
+  document.getElementById('solo-alumnos')?.remove();
+  const d = document.createElement('div');
+  d.id = 'solo-alumnos';
+  d.innerHTML = `<div class="sa-caja" role="dialog" aria-modal="true"><p>Solo para alumnos del programa Ajuste Elástico</p><button class="primario" type="button">Entendido</button></div>`;
+  d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('button')) d.remove(); });
+  document.body.appendChild(d);
+}
+document.addEventListener('click', ev => {
+  if (!esGratis) return;
+  const a = ev.target.closest('a[href*="wa.me"], [data-accion*="whatsapp"], [data-wa]');
+  if (!a || a.closest('.gm-cta, .gratis-cerrado')) return;
+  ev.preventDefault(); ev.stopPropagation();
+  rebotarSoloAlumnos();
+}, true);
 
 // El logo vuelve al inicio de donde estás: la presentación en el link de la llamada, la demo en la demo,
 // el panel solo si sos admin, y si sos alumno tu propia aula (nunca la vista de prueba del admin)
@@ -6713,6 +6734,44 @@ function presVis(v, paso) {
 }
 const presEst = { i: (() => { try { return Math.max(0, +localStorage.getItem('mapaAE_llamada_pres') || 0); } catch (e) { return 0; } })(), visto: false, timer: null };
 const guardarPres = () => { try { localStorage.setItem('mapaAE_llamada_pres', String(presEst.i)); } catch (e) {} reportarLlamada(); };
+/* Entrenamiento gratuito: nombre y mail al entrar; el avance va a la hoja «Gratis» de la planilla */
+let QUIEN_G = esGratis ? leerLocal('mapaAE_gratis_quien') : null;
+let timerGratis = null;
+function reportarGratis() {
+  if (!esGratis || !QUIEN_G) return;
+  clearTimeout(timerGratis);
+  timerGratis = setTimeout(() => {
+    const prog = (ST && ST.prog) || {};
+    llamar('gratis.guardar', { id: QUIEN_G.id + GRATIS_TIPO.slice(0, 8), tipo: GRATIS_TIPO, nombre: QUIEN_G.nombre, email: QUIEN_G.email, paso: abierto || '',
+      hechos: PASOS_GRATIS.filter(k => prog[k] && prog[k].hecho) }).catch(() => {});
+  }, 1200);
+}
+function pedirDatosGratis(luego) {
+  modo = 'llamada';
+  app().innerHTML = `<main class="llamada-full"><div class="pl-pantalla ll-nombre">
+    <div class="ll-logo">${LOGO}</div>
+    <form class="ll-form" novalidate>
+      <h1>Entrenamiento gratuito</h1>
+      <p>Dejame tu nombre y tu mail y arrancamos 😉</p>
+      <label><span>Nombre y apellido</span><input name="nombre" autocomplete="name" autocapitalize="words" required></label>
+      <label><span>Mail</span><input name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" required></label>
+      <p class="ll-error" role="alert"></p>
+      <button class="pl-entrenar" type="submit">Empezar →</button>
+    </form><span></span></div></main>`;
+  const f = app().querySelector('form');
+  f.onsubmit = ev => {
+    ev.preventDefault();
+    const n = f.nombre.value.trim().replace(/\s+/g, ' '), m = f.email.value.trim().toLowerCase();
+    if (n.length < 2) { f.querySelector('.ll-error').textContent = 'Poné tu nombre.'; f.nombre.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) { f.querySelector('.ll-error').textContent = 'Revisá el mail, parece que falta algo.'; f.email.focus(); return; }
+    const cap = t => t.replace(/(^|\s)(\p{L})/gu, (x, e, l) => e + l.toUpperCase());
+    QUIEN_G = { id: Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 8), nombre: cap(n), email: m };
+    guardarLocal('mapaAE_gratis_quien', QUIEN_G);
+    modo = 'admin-prueba';
+    luego(); reportarGratis();
+  };
+  setTimeout(() => f.nombre.focus(), 300);
+}
 /* Quién es el que entró al link de la llamada (nombre y apellido), y su avance para el panel */
 let QUIEN = esLlamada ? leerLocal('mapaAE_llamada_quien') : null;
 let timerLlamada = null;
@@ -7550,7 +7609,7 @@ window.addEventListener('resize', () => {
 /* ---------- Actualización sola (app del celu) ----------
    Al volver a la app (o a la pestaña), mira si publicamos algo nuevo. Si hay versión nueva y no está pasando nada
    (grabando, subiendo un video o guardando), recarga sola y vuelve al mismo paso. La sesión y los avances quedan en el aparato. */
-const VERSION_AULA = '9ce4661c43';
+const VERSION_AULA = 'a4cda8c6ad';
 let ultimoChequeo = 0;
 function sePuedeRecargar() {
   if (gr) return false;                                  // grabador abierto
@@ -7594,6 +7653,7 @@ window.addEventListener('focus', () => chequearVersion());
   }
   if (esGratis && gratisVencido()) { renderGratisCerrado(); return; }
   if (esGratis) chequearGratisAbierto();
+  if (esGratis && !QUIEN_G) { pedirDatosGratis(() => { DESTINO = { prueba: true, paso: params.get('paso') }; aplicarDestino(); }); return; }
   if (esDemo) { DESTINO = { prueba: true, paso: params.get('paso') }; aplicarDestino(); return; }
   if (params.get('seguimiento')) { const c = params.get('seguimiento'); renderSeguimiento(c); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') renderSeguimiento(c); }); return; }
   if (!location.search && !TOKEN && claveAdmin) { let u = '?admin'; try { u = localStorage.getItem('mapaAE_ultimoAdmin') || u; } catch (e) {} location.replace(location.pathname + u); return; }

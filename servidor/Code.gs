@@ -94,6 +94,8 @@ function manejar(d) {
 
       /* ----- Link de la llamada: cada prospecto avisa hasta dónde llegó (sin cuenta) ----- */
       case 'llamada.guardar': return guardarLlamada(d);
+      /* ----- Links de entrenamiento gratuito (?gratis): nombre, mail y hasta dónde llegó ----- */
+      case 'gratis.guardar': return guardarGratis(d);
 
       /* ----- Alumnos: su mapa ----- */
       case 'alumno.get': { const a = publico(alumnoDeSesion(d.token).datos); a.clases = clasesDe(a.codigo); return { alumno: a }; }
@@ -817,6 +819,26 @@ function guardarLlamada(d) {
   const o = { id, nombre, inicio: ya ? ya.inicio : ahora, act: ahora, pres: Math.max(Number(d.pres) || 0, ya ? Number(ya.pres) || 0 : 0),
               presTotal: Number(d.presTotal) || 0, paso: PASOS_LLAMADA.includes(d.paso) ? d.paso : (d.paso === 'aula' ? 'aula' : ''), prog: JSON.stringify(prog) };
   sh.getRange(ya ? ya._fila : sh.getLastRow() + 1, 1, 1, LLAMADA_COLS.length).setNumberFormat('@').setValues([LLAMADA_COLS.map(k => String(o[k]))]);
+  return { ok: true };
+}
+
+/* ----- Entrenamiento gratuito: una fila por persona en la hoja «Gratis» ----- */
+const HOJA_GRATIS = 'Gratis';
+const GRATIS_COLS = ['id', 'tipo', 'nombre', 'email', 'inicio', 'act', 'paso', 'hechos'];
+function guardarGratis(d) {
+  const id = String(d.id || '');
+  if (!/^[a-z0-9]{8,24}$/.test(id)) throw new Error('Link inválido');
+  const nombre = String(d.nombre || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+  const email = String(d.email || '').trim().toLowerCase().slice(0, 120);
+  if (nombre.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Faltan datos');
+  const tipo = String(d.tipo || '').replace(/[^a-z]/g, '').slice(0, 20);
+  const hechos = (Array.isArray(d.hechos) ? d.hechos : []).map(x => String(x).replace(/[^a-z0-9]/gi, '').slice(0, 12)).slice(0, 20).join(', ');
+  const sh = hojaCon(HOJA_GRATIS, GRATIS_COLS);
+  const filas = leerHoja(HOJA_GRATIS, GRATIS_COLS);
+  const ya = filas.find(x => x.id === id);
+  const ahora = Utilities.formatDate(new Date(), ZONA, "yyyy-MM-dd'T'HH:mm");
+  const o = { id, tipo, nombre, email, inicio: ya ? ya.inicio : ahora, act: ahora, paso: String(d.paso || '').replace(/[^a-z0-9]/gi, '').slice(0, 12), hechos };
+  sh.getRange(ya ? ya._fila : sh.getLastRow() + 1, 1, 1, GRATIS_COLS.length).setNumberFormat('@').setValues([GRATIS_COLS.map(k => String(o[k]))]);
   return { ok: true };
 }
 

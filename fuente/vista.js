@@ -1440,7 +1440,7 @@ function vistaHTML(st, e, animar) {
   const extrasPend = (st.extras || []).filter(x => !x.hecho);
   return `<header class="hero">
       <p class="hero-prog">${esc(PROGRAMA.programa)}${st.standard ? `<span>Tu standard: ${esc(st.standard)}</span>` : ''}<span class="hero-botones">${esLlamada || esGratis ? '' : `<button class="boton-mapa" data-accion="intro">${ICONO.idea}Cómo funciona</button>`}${esGratis ? '' : `<button class="boton-mapa" data-accion="mapa">${ICONO_MAPA}<span>Ver el mapa</span></button>`}${(st.clases || []).length && !esLlamada ? `<button class="boton-mapa" data-accion="clases">${ICONO_CLASES}<span>Resúmenes de clase</span>${hayClaseNueva(st) ? '<i class="punto-nuevo" aria-label="Nuevo"></i>' : ''}</button>` : ''}</span></p>
-      <h1>${esGratis ? 'Hola!' : esLlamada ? (typeof QUIEN !== 'undefined' && QUIEN ? `Hola, ${esc(QUIEN.nombre.split(' ')[0])}!` : 'Hola!') : `Hola, ${esc(st.nombre.split(' ')[0])}`}</h1>
+      <h1>${esGratis ? (typeof QUIEN_G !== 'undefined' && QUIEN_G ? `Hola, ${esc(QUIEN_G.nombre.split(' ')[0])}!` : 'Hola!') : esLlamada ? (typeof QUIEN !== 'undefined' && QUIEN ? `Hola, ${esc(QUIEN.nombre.split(' ')[0])}!` : 'Hola!') : `Hola, ${esc(st.nombre.split(' ')[0])}`}</h1>
       ${!esLlamada && e.tipo === 'pausa' ? `<div class="estado estado-pausa"><strong>${titularEstado(e)}</strong><span>${esc(bajadaEstado(st, e))}</span></div>` : ''}
     </header>
     ${(st.clases || []).length && !esLlamada ? claseHTML(st, clasesOrdenadas(st)[0], true) : ''}
@@ -2442,3 +2442,20 @@ function chequearGratisAbierto() {
   fetch('gratis.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : {})
     .then(d => { if (d && d[GRATIS_TIPO] === false) renderGratisCerrado(); }).catch(() => {});
 }
+// En los links gratis, los botones de WhatsApp para mandar videos o consultas rebotan: es solo para alumnos.
+// Quedan andando los de «quiero el programa» (abajo de todo y en la pantalla de cierre).
+function rebotarSoloAlumnos() {
+  document.getElementById('solo-alumnos')?.remove();
+  const d = document.createElement('div');
+  d.id = 'solo-alumnos';
+  d.innerHTML = `<div class="sa-caja" role="dialog" aria-modal="true"><p>Solo para alumnos del programa Ajuste Elástico</p><button class="primario" type="button">Entendido</button></div>`;
+  d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('button')) d.remove(); });
+  document.body.appendChild(d);
+}
+document.addEventListener('click', ev => {
+  if (!esGratis) return;
+  const a = ev.target.closest('a[href*="wa.me"], [data-accion*="whatsapp"], [data-wa]');
+  if (!a || a.closest('.gm-cta, .gratis-cerrado')) return;
+  ev.preventDefault(); ev.stopPropagation();
+  rebotarSoloAlumnos();
+}, true);

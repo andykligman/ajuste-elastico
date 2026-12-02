@@ -2167,3 +2167,7 @@ body.barra-ver .panel-video{top:var(--barra-h,0px)}
 .gc-caja h1{font-family:var(--display);font-size:26px;margin:0 0 12px}
 .gc-caja p{color:#C9D2E6;font-size:16px;line-height:1.5;margin:0 0 20px}
 .gc-caja .resp-wa{display:inline-flex}
+#solo-alumnos{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:rgba(8,11,20,.72)}
+#solo-alumnos .sa-caja{max-width:340px;width:100%;padding:24px 22px 20px;border-radius:16px;background:#16213A;border:1px solid #3A4F7A;text-align:center}
+#solo-alumnos p{margin:0 0 18px;font-family:var(--display);font-weight:600;font-size:19px;line-height:1.35;color:#fff}
+#solo-alumnos button{min-width:160px}
