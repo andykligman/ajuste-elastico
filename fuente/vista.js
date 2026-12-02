@@ -1290,7 +1290,7 @@ function caminoHTML(st, e) {
 function bannerModulo(m, et, sub) {
   const M = MODULOS[m];
   if (esLlamada) return `<div class="mod-banner"><small>Entrenamiento gratuito</small><h2>Arpegios base</h2></div>`;
-  if (esGratis) return `<div class="mod-banner"><small>Entrenamiento gratuito · hasta el ${fechaGratis()}</small><h2>Unidades rítmicas</h2></div>`;
+  if (esGratis) return `<div class="mod-banner"><small>Entrenamiento gratuito${GR.hasta ? ` · hasta el ${fechaGratis()}` : ''}</small><h2>${esc(GR.nombre)}</h2></div>`;
   // Ya leyó los objetivos del módulo: queda solo «Módulo N»
   const obj = !sub && PROGRAMA.pasos.find(p => p.hojaDeRuta && MODULO_DE[p.etapa] === m);
   if (obj && ST && hecho(ST, obj.id)) return `<div class="mod-banner mod-banner-chico"><h2>${esc(M.titulo)}</h2></div>`;
@@ -2398,14 +2398,14 @@ function videosNuevos(al) { return Object.values(al.prog || {}).reduce((n, x) =>
 document.addEventListener('click', ev => { if (ev.target.closest('.stop-boton') && stopTimer) stopAccion(stopTimer.id, 'play'); }, true);
 
 /* ---------- Link ?gratis: entrenamiento gratuito ---------- */
-const fechaGratis = () => { const [, m, d] = GRATIS_HASTA.split('-'); return `${+d}/${+m}`; };
+const fechaGratis = () => { if (!GR || !GR.hasta) return ''; const [, m, d] = GR.hasta.split('-'); return `${+d}/${+m}`; };
 const waGratis = (txt, label, cls = 'resp-wa') => typeof WHATSAPP_ANDY !== 'undefined' && WHATSAPP_ANDY
   ? `<a class="${cls}" href="https://wa.me/${WHATSAPP_ANDY}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${ICONO_WA}<span>${esc(label)}</span></a>` : '';
 const tituloDe = p => p.titulo || (p.video && VIDEOS[p.video.id]) || 'Paso';
 // Después de «Me sale»: el video lo manda por WhatsApp (no tiene cuenta para subirlo)
 function envioGratisHTML() {
   return `<div class="gratis-envio"><p>Grabate y mandame el video por WhatsApp, que te lo devuelvo con una corrección 😉</p>
-    ${waGratis('Hola Andy! Te mando mi impro con unidades rítmicas del entrenamiento gratuito 🎥', 'Mandame el video por WhatsApp')}</div>`;
+    ${waGratis(`Hola Andy! Te mando ${GR.envio} del entrenamiento gratuito 🎥`, 'Mandame el video por WhatsApp')}</div>`;
 }
 // Abajo del paso: todo el programa, con candado, para que se vea que hay mucho más
 function gratisMasHTML(st) {
@@ -2424,16 +2424,21 @@ function gratisMasHTML(st) {
   }).join('');
   return `<section class="gratis-mas" aria-label="Lo que hay en el programa">
     <h3>Esto es un pedacito de Ajuste Elástico</h3>
-    <p class="gm-intro">El programa tiene <b>${MODULOS.length} módulos</b> y <b>${total} pasos</b> como este. En el entrenamiento gratuito tenés abierto uno solo, hasta el ${fechaGratis()}.</p>
+    <p class="gm-intro">El programa tiene <b>${MODULOS.length} módulos</b> y <b>${total} pasos</b> como este. En el entrenamiento gratuito ${PASOS_GRATIS.length === 1 ? 'tenés abierto uno solo' : 'tenés abiertos solo los de arriba'}${GR.hasta ? `, hasta el ${fechaGratis()}` : ''}.</p>
     <div class="gm-lista">${mods}</div>
     <div class="gm-cta"><p>Si te copa y querés seguir con todo el programa, escribime y lo charlamos.</p>
-      ${waGratis('Hola Andy! Hice el entrenamiento gratuito de unidades rítmicas y me interesa el programa completo', 'Escribime por WhatsApp')}</div>
+      ${waGratis(`Hola Andy! Hice el entrenamiento gratuito de ${GR.tema} y me interesa el programa completo`, 'Escribime por WhatsApp')}</div>
   </section>`;
 }
 // Pasada la fecha, el link muestra solo esto
 function renderGratisCerrado() {
   app().innerHTML = `<div class="gratis-cerrado"><div class="gc-caja">${LOGO}
     <h1>El entrenamiento gratuito terminó</h1>
-    <p>Estuvo abierto hasta el ${fechaGratis()}. Si lo hiciste y querés seguir, o te lo perdiste y te interesa el programa, escribime 😉</p>
-    ${waGratis('Hola Andy! Vengo del entrenamiento gratuito de unidades rítmicas', 'Escribime por WhatsApp')}</div></div>`;
+    <p>${GR && GR.hasta ? `Estuvo abierto hasta el ${fechaGratis()}. ` : ''}Si lo hiciste y querés seguir, o te lo perdiste y te interesa el programa, escribime 😉</p>
+    ${waGratis(`Hola Andy! Vengo del entrenamiento gratuito de ${GR ? GR.tema : ''}`, 'Escribime por WhatsApp')}</div></div>`;
+}
+// Interruptor: gratis.json en la raíz del aula ({"ritmo": true, "intervalos": true}); false = cerrado
+function chequearGratisAbierto() {
+  fetch('gratis.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : {})
+    .then(d => { if (d && d[GRATIS_TIPO] === false) renderGratisCerrado(); }).catch(() => {});
 }

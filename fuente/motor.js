@@ -5,13 +5,19 @@ const COLS = ['min', 'esp', 'ideal'];
 /* Link ?llamada: solo los primeros dos videos (arpegios base) y la animación de cuerdas, con el doc de Previa técnica */
 const PASOS_LLAMADA = ['p2', 'p3', 'p3c', 'p4', 'llt1', 'llfin', 'llt2'];
 if (!new URLSearchParams(location.search).has('llamada')) PROGRAMA.pasos = PROGRAMA.pasos.filter(p => !p.soloLlamada);
-/* Link ?gratis: entrenamiento gratuito sin usuario. Abre un solo paso; el resto del programa se ve con candado.
-   Se cierra solo después de GRATIS_HASTA (fin del día, hora de Buenos Aires). Para otra tanda, cambiar la fecha. */
-const PASOS_GRATIS = ['r7'];
-const GRATIS_HASTA = '2026-12-14';
-const gratisVencido = () => Date.now() > new Date(GRATIS_HASTA + 'T23:59:59-03:00').getTime();
+/* Links de entrenamiento gratuito, sin usuario: ?gratis (unidades rítmicas) y ?gratis=intervalos.
+   Abren solo sus pasos; el resto del programa se ve con candado.
+   Cada uno se cierra cuando Andy lo apaga en gratis.json ("ritmo": false) o, si tiene «hasta», al terminar ese día (hora de Buenos Aires). */
+const GRATIS = {
+  ritmo: { pasos: ['r7'], hasta: '2026-12-14', modulos: '3', nombre: 'Unidades rítmicas', tema: 'unidades rítmicas', envio: 'mi impro con unidades rítmicas' },
+  intervalos: { pasos: ['p2', 'p3', 'p3c', 'p4'], modulos: '0', nombre: 'Intervalos por posición', tema: 'intervalos por posición', envio: 'mi video de intervalos' },
+};
+const GRATIS_TIPO = (() => { const q = new URLSearchParams(location.search); if (!q.has('gratis')) return null; return GRATIS[q.get('gratis')] ? q.get('gratis') : 'ritmo'; })();
+const GR = GRATIS_TIPO ? GRATIS[GRATIS_TIPO] : null;
+const PASOS_GRATIS = GR ? GR.pasos : [];
+const gratisVencido = () => !!(GR && GR.hasta && Date.now() > new Date(GR.hasta + 'T23:59:59-03:00').getTime());
 const PASOS_TODOS = PROGRAMA.pasos.slice();   // para mostrar con candado lo que hay en el programa
-if (new URLSearchParams(location.search).has('gratis')) {
+if (GR) {
   PROGRAMA.pasos = PROGRAMA.pasos.filter(p => PASOS_GRATIS.includes(p.id));
   for (const k in PROGRAMA.esperado) for (const c of ['min', 'esp', 'ideal']) if (PROGRAMA.esperado[k][c]) PROGRAMA.esperado[k][c] = PROGRAMA.esperado[k][c].filter(id => PASOS_GRATIS.includes(id));
 }

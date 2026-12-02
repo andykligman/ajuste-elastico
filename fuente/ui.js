@@ -10,14 +10,15 @@ const params = new URLSearchParams(location.search);
 const esLlamada = params.has('llamada');            // quienes tienen la llamada conmigo: presentación + módulo 0
 const esGratis = params.has('gratis');              // entrenamiento gratuito: un solo paso abierto, sin usuario, con fecha de cierre
 const esDemo = params.has('demo') || esLlamada || esGratis;
-const clavePrueba = () => esLlamada ? 'mapaAE_llamada' : esGratis ? 'mapaAE_gratis' : esDemo ? 'mapaAE_demo' : 'mapaAE_prueba';
-const codPrueba = () => esLlamada ? '__llamada' : esGratis ? '__gratis' : esDemo ? '__demo' : '__prueba';
+const urlGratis = () => GRATIS_TIPO === 'ritmo' ? '?gratis' : '?gratis=' + GRATIS_TIPO;
+const clavePrueba = () => esLlamada ? 'mapaAE_llamada' : esGratis ? (GRATIS_TIPO === 'ritmo' ? 'mapaAE_gratis' : 'mapaAE_gratis_' + GRATIS_TIPO) : esDemo ? 'mapaAE_demo' : 'mapaAE_prueba';
+const codPrueba = () => esLlamada ? '__llamada' : esGratis ? '__gratis_' + GRATIS_TIPO : esDemo ? '__demo' : '__prueba';
 let vistaAdm = params.has('llamadas') ? 'llamadas' : 'alumnos';   // solapa del panel
 let DESTINO = params.has('admin') ? { alumno: params.get('alumno'), ver: params.get('ver'), prueba: params.has('prueba'), paso: params.get('paso') } : null;
 function urlAdmin() {
   if (modo === 'admin' && !(vistaAdm === 'llamadas' && !elegido)) nav(elegido && elegido !== '__nuevo' ? `?admin&alumno=${encodeURIComponent(elegido)}` : '?admin');
   else if (modo === 'admin-vista') nav(`?admin&ver=${encodeURIComponent(ST.codigo)}${abierto ? '&paso=' + abierto : ''}`);
-  else if (modo === 'admin-prueba') { nav(`${esLlamada ? '?llamada&aula' : esGratis ? '?gratis' : esDemo ? '?demo' : '?admin&prueba'}${abierto ? '&paso=' + abierto : ''}`); try { localStorage.setItem(clavePrueba(), JSON.stringify(ST)); if (esLlamada) { localStorage.setItem('mapaAE_llamada_aula', '1'); localStorage.setItem('mapaAE_llamada_paso', abierto || ''); } } catch (e) {} if (esLlamada) reportarLlamada(); }
+  else if (modo === 'admin-prueba') { nav(`${esLlamada ? '?llamada&aula' : esGratis ? urlGratis() : esDemo ? '?demo' : '?admin&prueba'}${abierto ? '&paso=' + abierto : ''}`); try { localStorage.setItem(clavePrueba(), JSON.stringify(ST)); if (esLlamada) { localStorage.setItem('mapaAE_llamada_aula', '1'); localStorage.setItem('mapaAE_llamada_paso', abierto || ''); } } catch (e) {} if (esLlamada) reportarLlamada(); }
   else if (modo === 'admin' && vistaAdm === 'llamadas' && !elegido) nav('?admin&llamadas');
 }
 function aplicarDestino() {
@@ -25,7 +26,7 @@ function aplicarDestino() {
   if (d.ver) { const a = LISTA.find(x => x.codigo === d.ver); if (a) { ST = clonar(a); modo = 'admin-vista'; abierto = d.paso; renderAlumno(true); return true; } }
   if (d.prueba) {
     let guardado = null; try { guardado = JSON.parse(localStorage.getItem(clavePrueba()) || 'null'); } catch (e) {}
-    ST = guardado || Object.assign(alumnoVacio(esLlamada || esGratis ? 'Invitado' : 'Alumno de prueba', 2, hoyISO()), { codigo: codPrueba(), ...(esLlamada ? { modulos: '0' } : esGratis ? { modulos: '3' } : {}) });
+    ST = guardado || Object.assign(alumnoVacio(esLlamada || esGratis ? 'Invitado' : 'Alumno de prueba', 2, hoyISO()), { codigo: codPrueba(), ...(esLlamada ? { modulos: '0' } : esGratis ? { modulos: GR.modulos } : {}) });
     if (esLlamada && QUIEN) ST.nombre = QUIEN.nombre;
     modo = 'admin-prueba'; abierto = d.paso; renderAlumno(true); return true;
   }
@@ -145,7 +146,7 @@ function reiniciarPrueba() {
 // el panel solo si sos admin, y si sos alumno tu propia aula (nunca la vista de prueba del admin)
 function inicioMarca() {
   if (esLlamada) return '?llamada';
-  if (esGratis) return '?gratis';
+  if (esGratis) return urlGratis();
   if (esDemo) return '?demo';
   if (modo === 'admin' || modo.startsWith('admin-')) return '?admin';
   return location.pathname + location.search.replace(/[?&]paso=[^&]*/, '').replace(/^&/, '?');
@@ -1133,6 +1134,7 @@ window.addEventListener('focus', () => chequearVersion());
     renderLlamada(); return;
   }
   if (esGratis && gratisVencido()) { renderGratisCerrado(); return; }
+  if (esGratis) chequearGratisAbierto();
   if (esDemo) { DESTINO = { prueba: true, paso: params.get('paso') }; aplicarDestino(); return; }
   if (params.get('seguimiento')) { const c = params.get('seguimiento'); renderSeguimiento(c); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') renderSeguimiento(c); }); return; }
   if (!location.search && !TOKEN && claveAdmin) { let u = '?admin'; try { u = localStorage.getItem('mapaAE_ultimoAdmin') || u; } catch (e) {} location.replace(location.pathname + u); return; }
