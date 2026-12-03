@@ -13,13 +13,16 @@ const esDemo = params.has('demo') || esLlamada || esGratis;
 const urlGratis = () => GRATIS_TIPO === 'ritmo' ? '?gratis' : '?gratis=' + GRATIS_TIPO;
 const clavePrueba = () => esLlamada ? 'mapaAE_llamada' : esGratis ? (GRATIS_TIPO === 'ritmo' ? 'mapaAE_gratis' : 'mapaAE_gratis_' + GRATIS_TIPO) : esDemo ? 'mapaAE_demo' : 'mapaAE_prueba';
 const codPrueba = () => esLlamada ? '__llamada' : esGratis ? '__gratis_' + GRATIS_TIPO : esDemo ? '__demo' : '__prueba';
-let vistaAdm = params.has('llamadas') ? 'llamadas' : 'alumnos';   // solapa del panel
+let vistaAdm = params.has('llamadas') ? 'llamadas' : params.has('gratuito') ? 'gratuito' : 'alumnos';
+let GRATIS_ADM = [];
+let tipoGratisAdm = 'ritmo';   // solapa del panel
 let DESTINO = params.has('admin') ? { alumno: params.get('alumno'), ver: params.get('ver'), prueba: params.has('prueba'), paso: params.get('paso') } : null;
 function urlAdmin() {
-  if (modo === 'admin' && !(vistaAdm === 'llamadas' && !elegido)) nav(elegido && elegido !== '__nuevo' ? `?admin&alumno=${encodeURIComponent(elegido)}` : '?admin');
+  if (modo === 'admin' && !((vistaAdm === 'llamadas' || vistaAdm === 'gratuito') && !elegido)) nav(elegido && elegido !== '__nuevo' ? `?admin&alumno=${encodeURIComponent(elegido)}` : '?admin');
   else if (modo === 'admin-vista') nav(`?admin&ver=${encodeURIComponent(ST.codigo)}${abierto ? '&paso=' + abierto : ''}`);
   else if (modo === 'admin-prueba') { nav(`${esLlamada ? '?llamada&aula' : esGratis ? urlGratis() : esDemo ? '?demo' : '?admin&prueba'}${abierto ? '&paso=' + abierto : ''}`); try { localStorage.setItem(clavePrueba(), JSON.stringify(ST)); if (esLlamada) { localStorage.setItem('mapaAE_llamada_aula', '1'); localStorage.setItem('mapaAE_llamada_paso', abierto || ''); } } catch (e) {} if (esLlamada) reportarLlamada(); if (esGratis) reportarGratis(); }
   else if (modo === 'admin' && vistaAdm === 'llamadas' && !elegido) nav('?admin&llamadas');
+  else if (modo === 'admin' && vistaAdm === 'gratuito' && !elegido) nav('?admin&gratuito');
 }
 function aplicarDestino() {
   const d = DESTINO; if (!d) return false; DESTINO = null;
@@ -264,14 +267,42 @@ const guardarPres = () => { try { localStorage.setItem('mapaAE_llamada_pres', St
 /* Entrenamiento gratuito: nombre y mail al entrar; el avance va a la hoja «Gratis» de la planilla */
 let QUIEN_G = esGratis ? leerLocal('mapaAE_gratis_quien') : null;
 let timerGratis = null;
+const claveEvG = () => 'mapaAE_gratis_ev_' + GRATIS_TIPO;
+let EV_G = esGratis ? (leerLocal(claveEvG()) || { visitas: 0, ev: [] }) : null;
+function horaG() { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; }
+// Lo que va tocando el que entra gratis (para la solapa «Entrenamiento gratuito» del panel)
+function evGratis(b) {
+  if (!esGratis || !EV_G || !b) return;
+  b = String(b).replace(/\s+/g, ' ').trim().slice(0, 70);
+  const u = EV_G.ev[EV_G.ev.length - 1];
+  if (u && u.b === b && u.p === (abierto || '') && u.t === horaG()) return;     // doble toque
+  EV_G.ev.push({ t: horaG(), b, p: abierto || '' }); EV_G.ev = EV_G.ev.slice(-80);
+  guardarLocal(claveEvG(), EV_G); reportarGratis();
+}
+if (esGratis) document.addEventListener('click', ev => {
+  const el = ev.target.closest('button, a, [role="button"], summary'); if (!el || el.closest('.ll-form')) return;
+  let t = (el.getAttribute('aria-label') || el.innerText || el.title || '').trim();
+  if (el.matches('a[href*="docs.google"], [data-doc-sec]')) t = 'Abrió el doc' + (t ? ': ' + t : '');
+  else if (el.matches('a[href*="ritmo.ajuste-elastico"]')) t = 'Abrió el entrenador rítmico';
+  else if (el.closest('#solo-alumnos') && el.matches('.sa-wa')) t = 'Escribime y comenzamos (WhatsApp)';
+  else if (el.closest('.gm-cta')) t = 'Escribime por WhatsApp (quiere el programa)';
+  else if (el.matches('a[href*="wa.me"]') || el.closest('#consulta')) t = 'WhatsApp: ' + (t || 'consulta') + ' → cartel solo alumnos';
+  if (!t) t = el.className ? 'Botón ' + String(el.className).split(' ')[0] : 'Botón';
+  evGratis(t);
+}, true);
 function reportarGratis() {
   if (!esGratis || !QUIEN_G) return;
   clearTimeout(timerGratis);
   timerGratis = setTimeout(() => {
     const prog = (ST && ST.prog) || {};
     llamar('gratis.guardar', { id: QUIEN_G.id + GRATIS_TIPO.slice(0, 8), tipo: GRATIS_TIPO, nombre: QUIEN_G.nombre, email: QUIEN_G.email, paso: abierto || '',
-      hechos: PASOS_GRATIS.filter(k => prog[k] && prog[k].hecho) }).catch(() => {});
+      hechos: PASOS_GRATIS.filter(k => prog[k] && prog[k].hecho), eventos: EV_G ? EV_G.ev : [], visitas: EV_G ? EV_G.visitas : 1 }).catch(() => {});
   }, 1200);
+}
+function entradaGratis() {   // una vez por carga de la página
+  if (!EV_G) return; EV_G.visitas = (EV_G.visitas || 0) + 1;
+  EV_G.ev.push({ t: horaG(), b: EV_G.visitas === 1 ? 'Abrió el link por primera vez' : `Volvió a abrir el link (${EV_G.visitas}ª vez)`, p: '' }); EV_G.ev = EV_G.ev.slice(-80);
+  guardarLocal(claveEvG(), EV_G); reportarGratis();
 }
 function pedirDatosGratis(luego) {
   modo = 'llamada';
@@ -515,11 +546,11 @@ function pedirClave(error) {
 async function abrirAdmin() {
   modo = 'admin'; document.getElementById('consulta')?.remove();
   const copia = leerLocal('mapaAE_lista');
-  if (!PROPUESTAS.length && !BORRADORES.length) { const g = leerLocal('mapaAE_prop') || {}; PROPUESTAS = g.p || []; BORRADORES = g.b || []; LLAMADAS = g.l || []; }
+  if (!PROPUESTAS.length && !BORRADORES.length) { const g = leerLocal('mapaAE_prop') || {}; PROPUESTAS = g.p || []; BORRADORES = g.b || []; LLAMADAS = g.l || []; GRATIS_ADM = g.g || []; }
   if (copia && !LISTA.length) { LISTA = copia; if (!aplicarDestino()) renderAdmin(); }        // al instante, con lo último que se vio
   else if (LISTA.length) renderAdmin();
   let nueva;
-  try { const r = await llamar('admin.lista', { clave: claveAdmin }); nueva = r.alumnos; PROPUESTAS = r.propuestas || []; BORRADORES = r.borradores || []; LLAMADAS = r.llamadas || []; guardarLocal('mapaAE_prop', { p: PROPUESTAS, b: BORRADORES, l: LLAMADAS }); }
+  try { const r = await llamar('admin.lista', { clave: claveAdmin }); nueva = r.alumnos; PROPUESTAS = r.propuestas || []; BORRADORES = r.borradores || []; LLAMADAS = r.llamadas || []; GRATIS_ADM = r.gratis || []; guardarLocal('mapaAE_prop', { p: PROPUESTAS, b: BORRADORES, l: LLAMADAS, g: GRATIS_ADM }); }
   catch (e) {
     if (/Clave incorrecta/.test(e.message)) { guardarClaveAdmin(''); LISTA = []; pedirClave('Clave incorrecta. Probá de nuevo.'); }
     else if (!LISTA.length) renderEntrada(e.message);
@@ -624,10 +655,11 @@ let buscaAdm = '';
 const sinTildes = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const PASOS_LL_ADM = [['p2', 'Intervalos'], ['p3', 'A tempo'], ['p3c', 'Cuerdas'], ['p4', 'Skipping'], ['llt1', 'Testimonio Igna'], ['llfin', 'Bienvenida'], ['llt2', 'Testimonio Manu']];
 function tabsAdmHTML() {
-  const hoy = hoyISO(), nHoy = LLAMADAS.filter(l => String(l.act).startsWith(hoy)).length;
+  const hoy = hoyISO(), nHoy = LLAMADAS.filter(l => String(l.act).startsWith(hoy)).length, gHoy = GRATIS_ADM.filter(l => String(l.act).startsWith(hoy)).length;
   return `<div class="tabs-adm" role="tablist">
     <button role="tab" data-vista-adm="alumnos" aria-selected="${vistaAdm === 'alumnos'}">${ICONO_ADM.alumnos}Alumnos</button>
-    <button role="tab" data-vista-adm="llamadas" aria-selected="${vistaAdm === 'llamadas'}">${ICONO_ADM.llamada}Llamadas ${nHoy ? `<span class="cuenta">${nHoy} hoy</span>` : `<span class="suave chico">${LLAMADAS.length}</span>`}</button></div>`;
+    <button role="tab" data-vista-adm="llamadas" aria-selected="${vistaAdm === 'llamadas'}">${ICONO_ADM.llamada}Llamadas ${nHoy ? `<span class="cuenta">${nHoy} hoy</span>` : `<span class="suave chico">${LLAMADAS.length}</span>`}</button>
+    <button role="tab" data-vista-adm="gratuito" aria-selected="${vistaAdm === 'gratuito'}">${ICONO_ADM.gratis}Entrenamiento gratuito ${gHoy ? `<span class="cuenta">${gHoy} hoy</span>` : `<span class="suave chico">${GRATIS_ADM.length}</span>`}</button></div>`;
 }
 function cuandoLl(f) {
   const [d, h] = String(f || '').split('T'); if (!d) return '';
@@ -654,6 +686,32 @@ function llamadasAdmHTML() {
     <p class="suave">Los que entraron al link de la llamada (${esc(location.origin)}/?llamada) y hasta dónde llegaron. Lo más reciente arriba.</p>
     ${filas ? `<div class="ll-adm-lista">${filas}</div>` : '<p class="suave">Todavía no entró nadie desde que se pide el nombre.</p>'}`;
 }
+/* Solapa «Entrenamiento gratuito»: los que entraron por los links gratis, por entrenamiento, lo más reciente arriba */
+const NOMBRE_PASO_G = id => { const p = (typeof PASOS_TODOS !== 'undefined' ? PASOS_TODOS : PROGRAMA.pasos).find(x => x.id === id); return p ? (p.titulo || (p.video && VIDEOS[p.video.id]) || id) : id; };
+function gratisAdmHTML() {
+  const tipos = Object.keys(GRATIS);
+  if (!tipos.includes(tipoGratisAdm)) tipoGratisAdm = tipos[0];
+  const hoy = hoyISO();
+  const sel = tipos.map(t => { const n = GRATIS_ADM.filter(g => g.tipo === t).length, h = GRATIS_ADM.filter(g => g.tipo === t && String(g.act).startsWith(hoy)).length;
+    return `<button role="tab" data-gratis-tipo="${t}" aria-selected="${t === tipoGratisAdm}">${esc(GRATIS[t].nombre)} ${h ? `<span class="cuenta">${h} hoy</span>` : `<span class="suave chico">${n}</span>`}</button>`; }).join('');
+  const G = GRATIS[tipoGratisAdm];
+  const lista = GRATIS_ADM.filter(g => g.tipo === tipoGratisAdm).sort((a, b) => String(b.act).localeCompare(String(a.act)));
+  const filas = lista.map(g => {
+    const hechos = String(g.hechos || '').split(/,\s*/).filter(Boolean);
+    const ev = (g.eventos || []).slice().reverse();
+    return `<article class="ll-adm ${hechos.length >= G.pasos.length ? 'completo' : ''}">
+      <div class="ll-adm-cab"><strong>${esc(g.nombre)}</strong><a class="suave chico" href="mailto:${esc(g.email)}">${esc(g.email)}</a>
+        <button class="link suave chico ll-borrar" data-gr-borrar="${esc(g.id)}">Borrar</button></div>
+      <p class="suave chico">entró ${esc(cuandoLl(g.inicio))} · último movimiento ${esc(cuandoLl(g.act))}${+g.visitas > 1 ? ` · abrió el link ${+g.visitas} veces` : ''}</p>
+      <ol class="ll-adm-pasos">${G.pasos.map(id => `<li class="${hechos.includes(id) ? 'ok' : ''} ${g.paso === id && !hechos.includes(id) ? 'aca' : ''}"><i>${hechos.includes(id) ? ICONO.check : ''}</i><span>${esc(NOMBRE_PASO_G(id))}</span></li>`).join('')}</ol>
+      ${ev.length ? `<details class="gr-ev"><summary>Qué tocó <span class="suave chico">(${ev.length})</span></summary><ul>${ev.map(e => `<li><span class="suave chico">${esc(cuandoLl(e.t))}</span> ${esc(e.b)}${e.p ? ` <span class="suave chico">· ${esc(NOMBRE_PASO_G(e.p))}</span>` : ''}</li>`).join('')}</ul></details>` : '<p class="suave chico">Todavía sin registro de botones (entró antes de que se anotaran).</p>'}
+    </article>`;
+  }).join('');
+  return `<div class="lista-cab"><h1>Panel</h1></div>${tabsAdmHTML()}
+    <div class="tabs-adm tabs-gratis" role="tablist">${sel}</div>
+    <p class="suave">Los que entraron a ${esc(location.origin)}/${tipoGratisAdm === 'ritmo' ? '?gratis' : '?gratis=' + tipoGratisAdm}. Lo más reciente arriba.</p>
+    ${filas ? `<div class="ll-adm-lista">${filas}</div>` : '<p class="suave">Todavía no entró nadie.</p>'}`;
+}
 /* Página para Noe (?seguimiento=…): solo el movimiento del link de la llamada, se actualiza sola */
 let segTimer = null;
 async function renderSeguimiento(codigo) {
@@ -674,6 +732,7 @@ async function renderSeguimiento(codigo) {
 let propGrande = false;   // «Resúmenes de clase» abierto en grande
 function inicioAdmHTML() {
   if (vistaAdm === 'llamadas') return llamadasAdmHTML();
+  if (vistaAdm === 'gratuito') return gratisAdmHTML();
   const filas = LISTA.map(a => ({ a, e: estado(a) })).sort((x, y) => ORDEN_TIPO[x.e.tipo] - ORDEN_TIPO[y.e.tipo] || x.a.nombre.localeCompare(y.a.nombre));
   const nuevos = LISTA.flatMap(a => todosLosVideos(a).filter(x => !x.v.visto).map(x => ({ ...x, a })))
     .sort((x, y) => String(y.v.t).localeCompare(String(x.v.t)));
@@ -891,6 +950,7 @@ async function resolverProp(id, decision, b) {
   } catch (e) { if (li) li.classList.remove('prop-yendo'); aviso(e.message, true); return false; }
 }
 const ICONO_ADM = {
+  gratis: '<svg class="ico-adm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M2.5 9h19M12 9v11.5M12 9c-2-4-6.5-4.5-6.5-2S9 9 12 9zm0 0c2-4 6.5-4.5 6.5-2S15 9 12 9z"/></svg>',
   llamada: '<svg class="ico-adm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h3l1.5 4-2 1.3a10 10 0 0 0 5.2 5.2l1.3-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/></svg>',
   clase: '<svg class="ico-adm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>',
   video: '<svg class="ico-adm" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="13" height="13" rx="3"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg>',
@@ -1016,6 +1076,14 @@ function enlazarAdmin() {
       root.querySelectorAll('[data-dia-adm]').forEach(x => x.setAttribute('aria-selected', x === b));
       root.querySelector('.dias-adm')?.classList.remove('buscando');
       root.querySelectorAll('.dia-panel').forEach(g => { g.hidden = g.dataset.diaPanel !== diaAdm; g.querySelector('.dia-tit')?.remove(); g.querySelectorAll('[data-elegir]').forEach(x => x.hidden = false); }); return; }
+    if (d.gratisTipo) { tipoGratisAdm = d.gratisTipo; renderAdmin(); return; }
+    if (d.grBorrar) {
+      if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Seguro? Tocá de nuevo'; return; }
+      b.closest('.ll-adm').classList.add('prop-yendo');
+      try { await llamar('admin.gratisBorrar', { clave: claveAdmin, id: d.grBorrar }); GRATIS_ADM = GRATIS_ADM.filter(x => x.id !== d.grBorrar); renderAdmin(); }
+      catch (e) { aviso(e.message, true); renderAdmin(); }
+      return;
+    }
     if (d.llBorrar) {
       if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Seguro? Tocá de nuevo'; return; }
       b.closest('.ll-adm').classList.add('prop-yendo');
@@ -1183,7 +1251,8 @@ window.addEventListener('focus', () => chequearVersion());
   if (!location.search && !TOKEN && !claveAdmin) { let g = null; try { g = localStorage.getItem('mapaAE_gratis_link'); } catch (e) {} if (g && /^\?gratis/.test(g)) { location.replace('/' + g); return; } }
   if (esGratis && gratisVencido()) { renderGratisCerrado(); return; }
   if (esGratis) chequearGratisAbierto();
-  if (esGratis && !QUIEN_G) { pedirDatosGratis(() => { DESTINO = { prueba: true, paso: params.get('paso') }; aplicarDestino(); }); return; }
+  if (esGratis && !QUIEN_G) { pedirDatosGratis(() => { DESTINO = { prueba: true, paso: params.get('paso') }; aplicarDestino(); entradaGratis(); }); return; }
+  if (esGratis) setTimeout(entradaGratis, 300);
   if (esDemo) { DESTINO = { prueba: true, paso: params.get('paso') }; aplicarDestino(); return; }
   if (params.get('seguimiento')) { const c = params.get('seguimiento'); renderSeguimiento(c); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') renderSeguimiento(c); }); return; }
   if (!location.search && !TOKEN && claveAdmin) { let u = '?admin'; try { u = localStorage.getItem('mapaAE_ultimoAdmin') || u; } catch (e) {} location.replace(location.pathname + u); return; }

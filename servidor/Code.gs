@@ -144,7 +144,13 @@ function manejar(d) {
         validarPanel(d.clave);
         { const cl = leerClases();
           return { alumnos: todos().map(x => { const a = publico(x.datos, true); a.clases = cl.filter(c => c.codigo === a.codigo && c.estado === 'publicada').map(paraAlumno); return a; }),
-                   propuestas: propuestasPendientes(), borradores: cl.filter(c => c.estado === 'borrador'), llamadas: leerLlamadas() }; }
+                   propuestas: propuestasPendientes(), borradores: cl.filter(c => c.estado === 'borrador'), llamadas: leerLlamadas(), gratis: leerGratis() }; }
+      case 'admin.gratisBorrar': {
+        validarPanel(d.clave);
+        const g = leerGratis().find(x => x.id === String(d.id));
+        if (g) SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJA_GRATIS).deleteRow(g._fila);
+        return { ok: true };
+      }
       case 'admin.llamadaBorrar': {
         validarPanel(d.clave);
         const l = leerLlamadas().find(x => x.id === String(d.id));
@@ -835,7 +841,11 @@ function diagEntrada(d) {
 
 /* ----- Entrenamiento gratuito: una fila por persona en la hoja «Gratis» ----- */
 const HOJA_GRATIS = 'Gratis';
-const GRATIS_COLS = ['id', 'tipo', 'nombre', 'email', 'inicio', 'act', 'paso', 'hechos'];
+const GRATIS_COLS = ['id', 'tipo', 'nombre', 'email', 'inicio', 'act', 'paso', 'hechos', 'eventos', 'visitas'];
+function leerGratis() {
+  return leerHoja(HOJA_GRATIS, GRATIS_COLS).map(g => { try { g.eventos = JSON.parse(g.eventos || '[]'); } catch (e) { g.eventos = []; } return g; })
+    .sort((a, b) => String(b.act).localeCompare(String(a.act)));
+}
 function guardarGratis(d) {
   const id = String(d.id || '');
   if (!/^[a-z0-9]{8,24}$/.test(id)) throw new Error('Link inválido');
@@ -844,11 +854,15 @@ function guardarGratis(d) {
   if (nombre.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Faltan datos');
   const tipo = String(d.tipo || '').replace(/[^a-z]/g, '').slice(0, 20);
   const hechos = (Array.isArray(d.hechos) ? d.hechos : []).map(x => String(x).replace(/[^a-z0-9]/gi, '').slice(0, 12)).slice(0, 20).join(', ');
+  const ev = (Array.isArray(d.eventos) ? d.eventos : []).slice(-80).map(x => ({ t: String(x && x.t || '').slice(0, 16), b: String(x && x.b || '').slice(0, 70), p: String(x && x.p || '').replace(/[^a-z0-9]/gi, '').slice(0, 12) }));
+  let eventos = JSON.stringify(ev); while (eventos.length > 9000 && ev.length) { ev.shift(); eventos = JSON.stringify(ev); }
   const sh = hojaCon(HOJA_GRATIS, GRATIS_COLS);
+  if (sh.getLastColumn() < GRATIS_COLS.length) sh.getRange(1, 1, 1, GRATIS_COLS.length).setValues([GRATIS_COLS]).setFontWeight('bold');
   const filas = leerHoja(HOJA_GRATIS, GRATIS_COLS);
   const ya = filas.find(x => x.id === id);
   const ahora = Utilities.formatDate(new Date(), ZONA, "yyyy-MM-dd'T'HH:mm");
-  const o = { id, tipo, nombre, email, inicio: ya ? ya.inicio : ahora, act: ahora, paso: String(d.paso || '').replace(/[^a-z0-9]/gi, '').slice(0, 12), hechos };
+  const visitas = String(Math.max(+d.visitas || 0, ya ? +ya.visitas || 0 : 0) || 1);
+  const o = { id, tipo, nombre, email, inicio: ya ? ya.inicio : ahora, act: ahora, paso: String(d.paso || '').replace(/[^a-z0-9]/gi, '').slice(0, 12), hechos, eventos, visitas };
   sh.getRange(ya ? ya._fila : sh.getLastRow() + 1, 1, 1, GRATIS_COLS.length).setNumberFormat('@').setValues([GRATIS_COLS.map(k => String(o[k]))]);
   return { ok: true };
 }
