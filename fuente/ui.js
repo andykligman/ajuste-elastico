@@ -62,7 +62,7 @@ function linkRegistro(c) { const u = new URL(baseLinks()); u.search = ''; u.hash
 function linkMapa() { const u = new URL(location.href); u.search = ''; u.hash = ''; return u.toString(); }
 let TOKEN = '';
 try { TOKEN = localStorage.getItem('mapaAE_token') || ''; } catch (e) {}
-function guardarToken(t) { TOKEN = t || ''; try { t ? localStorage.setItem('mapaAE_token', t) : localStorage.removeItem('mapaAE_token'); } catch (e) {} }
+function guardarToken(t) { TOKEN = t || ''; try { t ? localStorage.setItem('mapaAE_token', t) : localStorage.removeItem('mapaAE_token'); if (t) localStorage.removeItem('mapaAE_gratis_link'); } catch (e) {} }
 
 /* ---------------- Guardado ---------------- */
 let timerGuardar = null;
@@ -1171,6 +1171,9 @@ window.addEventListener('focus', () => chequearVersion());
     if (ya) { DESTINO = { prueba: true, paso: paso || null }; nav('?llamada&aula'); aplicarDestino(); return; }
     renderLlamada(); return;
   }
+  if (esGratis) { try { localStorage.setItem('mapaAE_gratis_link', urlGratis()); } catch (e) {} }
+  // el que entró por un link gratis y después abre la dirección pelada del aula (p. ej. desde «Ir al aula» del entrenador) vuelve a su entrenamiento, no al login
+  if (!location.search && !TOKEN && !claveAdmin) { let g = null; try { g = localStorage.getItem('mapaAE_gratis_link'); } catch (e) {} if (g && /^\?gratis/.test(g)) { location.replace('/' + g); return; } }
   if (esGratis && gratisVencido()) { renderGratisCerrado(); return; }
   if (esGratis) chequearGratisAbierto();
   if (esGratis && !QUIEN_G) { pedirDatosGratis(() => { DESTINO = { prueba: true, paso: params.get('paso') }; aplicarDestino(); }); return; }
