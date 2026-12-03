@@ -2177,3 +2177,6 @@ body.barra-ver .panel-video{top:var(--barra-h,0px)}
 .entrada-gratis{margin-top:22px;padding:14px 16px;border:1px solid #3A4F7A;border-radius:12px;background:#16213A}
 .entrada-gratis p{margin:0 0 10px;font-size:15px}
 .entrada-gratis a{display:inline-block;margin:0 6px 6px 0;text-decoration:none}
+
+.ll-form .eg-op{display:block;text-align:center;text-decoration:none;margin:0 0 12px}
+.ll-form .eg-alumno{margin-top:14px;text-align:center}

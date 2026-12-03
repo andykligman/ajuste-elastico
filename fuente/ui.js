@@ -264,6 +264,17 @@ function presVis(v, paso) {
 }
 const presEst = { i: (() => { try { return Math.max(0, +localStorage.getItem('mapaAE_llamada_pres') || 0); } catch (e) { return 0; } })(), visto: false, timer: null };
 const guardarPres = () => { try { localStorage.setItem('mapaAE_llamada_pres', String(presEst.i)); } catch (e) {} reportarLlamada(); };
+function renderEligeGratis() {
+  modo = 'llamada';
+  app().innerHTML = `<main class="llamada-full"><div class="pl-pantalla ll-nombre">
+    <div class="ll-logo">${LOGO}</div>
+    <div class="ll-form">
+      <h1>Entrenamiento gratuito</h1>
+      <p>¿Cuál es el tuyo?</p>
+      ${Object.keys(GRATIS).map(t => `<a class="pl-entrenar eg-op" href="/?gratis${t === 'ritmo' ? '' : '=' + t}">${esc(GRATIS[t].nombre)} →</a>`).join('')}
+      <p class="suave chico eg-alumno">¿Sos alumno del programa? <a href="/?entrar">Entrá acá</a></p>
+    </div><span></span></div></main>`;
+}
 /* Entrenamiento gratuito: nombre y mail al entrar; el avance va a la hoja «Gratis» de la planilla */
 let QUIEN_G = esGratis ? leerLocal('mapaAE_gratis_quien') : null;
 let timerGratis = null;
@@ -1249,6 +1260,8 @@ window.addEventListener('focus', () => chequearVersion());
   if (esGratis) { try { localStorage.setItem('mapaAE_gratis_link', urlGratis()); } catch (e) {} }
   // el que entró por un link gratis y después abre la dirección pelada del aula (p. ej. desde «Ir al aula» del entrenador) vuelve a su entrenamiento, no al login
   if (!location.search && !TOKEN && !claveAdmin) { let g = null; try { g = localStorage.getItem('mapaAE_gratis_link'); } catch (e) {} if (g && /^\?gratis/.test(g)) { location.replace('/' + g); return; } }
+  // Instagram (en Android) borra el «?gratis» del link al abrirlo: el que llega desde Instagram sin cuenta elige su entrenamiento en vez de ver el login
+  if (!location.search && !TOKEN && !claveAdmin && /instagram|facebook|fban|fbav/i.test(document.referrer + ' ' + navigator.userAgent)) { renderEligeGratis(); return; }
   if (esGratis && gratisVencido()) { renderGratisCerrado(); return; }
   if (esGratis) chequearGratisAbierto();
   if (esGratis && !QUIEN_G) { pedirDatosGratis(() => { DESTINO = { prueba: true, paso: params.get('paso') }; aplicarDestino(); entradaGratis(); }); return; }
