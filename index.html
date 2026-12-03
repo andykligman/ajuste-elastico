@@ -2,6 +2,19 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>
+/* Si alguien entra a un link gratis escrito como dirección (/gratis, /gratis/intervalos, /intervalos), lo paso a ?gratis… antes de que arranque el aula */
+(function () {
+  var p = location.pathname.replace(/\/+$/, '').toLowerCase(), t = null;
+  var m = p.match(/^\/gratis(?:[\/=_-]([a-z]+))?$/);
+  if (m) t = m[1] || 'ritmo'; else if (p === '/intervalos') t = 'intervalos';
+  var q = location.search.replace(/^\?/, '');
+  if (!t && /(^|&)gratis=?/i.test(q) && !/(^|&)gratis(=|&|$)/.test(q)) t = (q.match(/gratis=?([a-z]*)/i)[1] || 'ritmo').toLowerCase();   // ?Gratis, ?GRATIS=Intervalos
+  if (!t) return;
+  var resto = q.split('&').filter(function (x) { return x && !/^gratis/i.test(x); }).join('&');
+  history.replaceState(null, '', '/?gratis' + (t !== 'ritmo' ? '=' + t : '') + (resto ? '&' + resto : '') + location.hash);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aula de Ajuste Elástico</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3796,7 +3809,7 @@ const GRATIS = {
   ritmo: { pasos: ['r7'], hasta: '2026-12-14', modulos: '3', nombre: 'Unidades rítmicas', tema: 'unidades rítmicas', envio: 'mi impro con unidades rítmicas' },
   intervalos: { pasos: ['p2', 'p3', 'p3c', 'p4'], modulos: '0', nombre: 'Intervalos por posición', tema: 'intervalos por posición', envio: 'mi video de intervalos' },
 };
-const GRATIS_TIPO = (() => { const q = new URLSearchParams(location.search); if (!q.has('gratis')) return null; return GRATIS[q.get('gratis')] ? q.get('gratis') : 'ritmo'; })();
+const GRATIS_TIPO = (() => { const q = new URLSearchParams(location.search); if (!q.has('gratis')) return null; const t = (q.get('gratis') || '').toLowerCase().replace(/[^a-z]/g, ''); return GRATIS[t] ? t : 'ritmo'; })();
 const GR = GRATIS_TIPO ? GRATIS[GRATIS_TIPO] : null;
 const PASOS_GRATIS = GR ? GR.pasos : [];
 const gratisVencido = () => !!(GR && GR.hasta && Date.now() > new Date(GR.hasta + 'T23:59:59-03:00').getTime());
@@ -7613,7 +7626,7 @@ window.addEventListener('resize', () => {
 /* ---------- Actualización sola (app del celu) ----------
    Al volver a la app (o a la pestaña), mira si publicamos algo nuevo. Si hay versión nueva y no está pasando nada
    (grabando, subiendo un video o guardando), recarga sola y vuelve al mismo paso. La sesión y los avances quedan en el aparato. */
-const VERSION_AULA = 'ee35af80e8';
+const VERSION_AULA = 'c7ab029dbb';
 let ultimoChequeo = 0;
 function sePuedeRecargar() {
   if (gr) return false;                                  // grabador abierto

@@ -12,7 +12,7 @@ const GRATIS = {
   ritmo: { pasos: ['r7'], hasta: '2026-12-14', modulos: '3', nombre: 'Unidades rítmicas', tema: 'unidades rítmicas', envio: 'mi impro con unidades rítmicas' },
   intervalos: { pasos: ['p2', 'p3', 'p3c', 'p4'], modulos: '0', nombre: 'Intervalos por posición', tema: 'intervalos por posición', envio: 'mi video de intervalos' },
 };
-const GRATIS_TIPO = (() => { const q = new URLSearchParams(location.search); if (!q.has('gratis')) return null; return GRATIS[q.get('gratis')] ? q.get('gratis') : 'ritmo'; })();
+const GRATIS_TIPO = (() => { const q = new URLSearchParams(location.search); if (!q.has('gratis')) return null; const t = (q.get('gratis') || '').toLowerCase().replace(/[^a-z]/g, ''); return GRATIS[t] ? t : 'ritmo'; })();
 const GR = GRATIS_TIPO ? GRATIS[GRATIS_TIPO] : null;
 const PASOS_GRATIS = GR ? GR.pasos : [];
 const gratisVencido = () => !!(GR && GR.hasta && Date.now() > new Date(GR.hasta + 'T23:59:59-03:00').getTime());

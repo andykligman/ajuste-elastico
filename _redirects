@@ -1,0 +1,8 @@
+# Links cortos de los entrenamientos gratuitos (también andan con / al final)
+/gratis              /?gratis              302
+/gratis/             /?gratis              302
+/gratis/ritmo        /?gratis              302
+/gratis/intervalos   /?gratis=intervalos   302
+/gratis=intervalos   /?gratis=intervalos   302
+/intervalos          /?gratis=intervalos   302
+/intervalos/         /?gratis=intervalos   302

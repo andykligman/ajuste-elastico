@@ -2,6 +2,19 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>
+/* Si alguien entra a un link gratis escrito como dirección (/gratis, /gratis/intervalos, /intervalos), lo paso a ?gratis… antes de que arranque el aula */
+(function () {
+  var p = location.pathname.replace(/\/+$/, '').toLowerCase(), t = null;
+  var m = p.match(/^\/gratis(?:[\/=_-]([a-z]+))?$/);
+  if (m) t = m[1] || 'ritmo'; else if (p === '/intervalos') t = 'intervalos';
+  var q = location.search.replace(/^\?/, '');
+  if (!t && /(^|&)gratis=?/i.test(q) && !/(^|&)gratis(=|&|$)/.test(q)) t = (q.match(/gratis=?([a-z]*)/i)[1] || 'ritmo').toLowerCase();   // ?Gratis, ?GRATIS=Intervalos
+  if (!t) return;
+  var resto = q.split('&').filter(function (x) { return x && !/^gratis/i.test(x); }).join('&');
+  history.replaceState(null, '', '/?gratis' + (t !== 'ritmo' ? '=' + t : '') + (resto ? '&' + resto : '') + location.hash);
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aula de Ajuste Elástico</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
