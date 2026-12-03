@@ -165,6 +165,11 @@ function barra(nombre) {
 
 /* ---------------- Entrada ---------------- */
 function renderEntrada(error) {
+  if (!TOKEN && !claveAdmin && !renderEntrada.avisado) {   // diagnóstico: desde dónde llega el que ve el login sin tener cuenta
+    renderEntrada.avisado = true;
+    let g = ''; try { g = localStorage.getItem('mapaAE_gratis_link') || ''; } catch (e) {}
+    llamar('diag.entrada', { url: location.href, ref: document.referrer, ua: navigator.userAgent, g }).catch(() => {});
+  }
   app().innerHTML = `${barra('')}
   <main class="entrada">
     <h1>Tu mapa de Ajuste Elástico</h1>

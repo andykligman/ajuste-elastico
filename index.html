@@ -6667,6 +6667,11 @@ function barra(nombre) {
 
 /* ---------------- Entrada ---------------- */
 function renderEntrada(error) {
+  if (!TOKEN && !claveAdmin && !renderEntrada.avisado) {   // diagnóstico: desde dónde llega el que ve el login sin tener cuenta
+    renderEntrada.avisado = true;
+    let g = ''; try { g = localStorage.getItem('mapaAE_gratis_link') || ''; } catch (e) {}
+    llamar('diag.entrada', { url: location.href, ref: document.referrer, ua: navigator.userAgent, g }).catch(() => {});
+  }
   app().innerHTML = `${barra('')}
   <main class="entrada">
     <h1>Tu mapa de Ajuste Elástico</h1>
@@ -7633,7 +7638,7 @@ window.addEventListener('resize', () => {
 /* ---------- Actualización sola (app del celu) ----------
    Al volver a la app (o a la pestaña), mira si publicamos algo nuevo. Si hay versión nueva y no está pasando nada
    (grabando, subiendo un video o guardando), recarga sola y vuelve al mismo paso. La sesión y los avances quedan en el aparato. */
-const VERSION_AULA = '3a2d4a34d6';
+const VERSION_AULA = '1bb5124b47';
 let ultimoChequeo = 0;
 function sePuedeRecargar() {
   if (gr) return false;                                  // grabador abierto

@@ -96,6 +96,7 @@ function manejar(d) {
       case 'llamada.guardar': return guardarLlamada(d);
       /* ----- Links de entrenamiento gratuito (?gratis): nombre, mail y hasta dónde llegó ----- */
       case 'gratis.guardar': return guardarGratis(d);
+      case 'diag.entrada': return diagEntrada(d);
 
       /* ----- Alumnos: su mapa ----- */
       case 'alumno.get': { const a = publico(alumnoDeSesion(d.token).datos); a.clases = clasesDe(a.codigo); return { alumno: a }; }
@@ -819,6 +820,16 @@ function guardarLlamada(d) {
   const o = { id, nombre, inicio: ya ? ya.inicio : ahora, act: ahora, pres: Math.max(Number(d.pres) || 0, ya ? Number(ya.pres) || 0 : 0),
               presTotal: Number(d.presTotal) || 0, paso: PASOS_LLAMADA.includes(d.paso) ? d.paso : (d.paso === 'aula' ? 'aula' : ''), prog: JSON.stringify(prog) };
   sh.getRange(ya ? ya._fila : sh.getLastRow() + 1, 1, 1, LLAMADA_COLS.length).setNumberFormat('@').setValues([LLAMADA_COLS.map(k => String(o[k]))]);
+  return { ok: true };
+}
+
+/* ----- Diagnóstico: alguien sin sesión vio la pantalla de login (para saber desde dónde llegó) ----- */
+function diagEntrada(d) {
+  const sh = hojaCon('Diag', ['fecha', 'url', 'referrer', 'navegador', 'gratisAntes']);
+  if (sh.getLastRow() > 500) return { ok: true };
+  const ahora = Utilities.formatDate(new Date(), ZONA, "yyyy-MM-dd'T'HH:mm");
+  const c = x => String(x || '').slice(0, 300);
+  sh.appendRow([ahora, c(d.url), c(d.ref), c(d.ua), c(d.g)]);
   return { ok: true };
 }
 
