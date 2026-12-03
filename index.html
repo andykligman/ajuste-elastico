@@ -9,6 +9,7 @@
   var m = p.match(/^\/gratis(?:[\/=_-]([a-z]+))?$/);
   if (m) t = m[1] || 'ritmo'; else if (p === '/intervalos') t = 'intervalos';
   var q = location.search.replace(/^\?/, '');
+  if (!t && /^#\/?gratis/i.test(location.hash)) t = (location.hash.match(/gratis[=\/]?([a-z]*)/i)[1] || 'ritmo').toLowerCase();   // #gratis
   if (!t && /(^|&)gratis=?/i.test(q) && !/(^|&)gratis(=|&|$)/.test(q)) t = (q.match(/gratis=?([a-z]*)/i)[1] || 'ritmo').toLowerCase();   // ?Gratis, ?GRATIS=Intervalos
   if (!t) return;
   var resto = q.split('&').filter(function (x) { return x && !/^gratis/i.test(x); }).join('&');
@@ -2264,6 +2265,10 @@ body.barra-ver .panel-video{top:var(--barra-h,0px)}
 #solo-alumnos .sa-caja{position:relative}
 #solo-alumnos .sa-cerrar{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:#9AA6C2;font-size:16px;cursor:pointer}
 #solo-alumnos .sa-wa{display:inline-flex;justify-content:center}
+
+.entrada-gratis{margin-top:22px;padding:14px 16px;border:1px solid #3A4F7A;border-radius:12px;background:#16213A}
+.entrada-gratis p{margin:0 0 10px;font-size:15px}
+.entrada-gratis a{display:inline-block;margin:0 6px 6px 0;text-decoration:none}
 
 .como{font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .como-listo,.como-casi{background:var(--azul-claro);color:var(--azul-txt)}
@@ -6675,6 +6680,8 @@ function renderEntrada(error) {
       <button class="primario" type="submit">Entrar</button>
     </form>
     <p class="suave chico">¿Te olvidaste la contraseña? Escribime por WhatsApp y te mando un link nuevo.</p>
+    <div class="entrada-gratis"><p>¿Venís por el entrenamiento gratuito? Entrá acá:</p>
+      <a class="secundario" href="/?gratis">Unidades rítmicas</a> <a class="secundario" href="/?gratis=intervalos">Intervalos por posición</a></div>
     ${!API_URL ? `<div class="demo">
       <p><strong>Modo de prueba.</strong> Todavía no está conectado a la planilla: lo que marques queda solo en este navegador.</p>
       <p>Alumnos de ejemplo (contraseña <code>prueba123</code>):</p>
@@ -7626,7 +7633,7 @@ window.addEventListener('resize', () => {
 /* ---------- Actualización sola (app del celu) ----------
    Al volver a la app (o a la pestaña), mira si publicamos algo nuevo. Si hay versión nueva y no está pasando nada
    (grabando, subiendo un video o guardando), recarga sola y vuelve al mismo paso. La sesión y los avances quedan en el aparato. */
-const VERSION_AULA = 'cde9891a0a';
+const VERSION_AULA = '3a2d4a34d6';
 let ultimoChequeo = 0;
 function sePuedeRecargar() {
   if (gr) return false;                                  // grabador abierto

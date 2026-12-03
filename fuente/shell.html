@@ -9,6 +9,7 @@
   var m = p.match(/^\/gratis(?:[\/=_-]([a-z]+))?$/);
   if (m) t = m[1] || 'ritmo'; else if (p === '/intervalos') t = 'intervalos';
   var q = location.search.replace(/^\?/, '');
+  if (!t && /^#\/?gratis/i.test(location.hash)) t = (location.hash.match(/gratis[=\/]?([a-z]*)/i)[1] || 'ritmo').toLowerCase();   // #gratis
   if (!t && /(^|&)gratis=?/i.test(q) && !/(^|&)gratis(=|&|$)/.test(q)) t = (q.match(/gratis=?([a-z]*)/i)[1] || 'ritmo').toLowerCase();   // ?Gratis, ?GRATIS=Intervalos
   if (!t) return;
   var resto = q.split('&').filter(function (x) { return x && !/^gratis/i.test(x); }).join('&');

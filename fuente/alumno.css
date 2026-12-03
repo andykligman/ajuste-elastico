@@ -2173,3 +2173,7 @@ body.barra-ver .panel-video{top:var(--barra-h,0px)}
 #solo-alumnos .sa-caja{position:relative}
 #solo-alumnos .sa-cerrar{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:#9AA6C2;font-size:16px;cursor:pointer}
 #solo-alumnos .sa-wa{display:inline-flex;justify-content:center}
+
+.entrada-gratis{margin-top:22px;padding:14px 16px;border:1px solid #3A4F7A;border-radius:12px;background:#16213A}
+.entrada-gratis p{margin:0 0 10px;font-size:15px}
+.entrada-gratis a{display:inline-block;margin:0 6px 6px 0;text-decoration:none}

@@ -178,6 +178,8 @@ function renderEntrada(error) {
       <button class="primario" type="submit">Entrar</button>
     </form>
     <p class="suave chico">¿Te olvidaste la contraseña? Escribime por WhatsApp y te mando un link nuevo.</p>
+    <div class="entrada-gratis"><p>¿Venís por el entrenamiento gratuito? Entrá acá:</p>
+      <a class="secundario" href="/?gratis">Unidades rítmicas</a> <a class="secundario" href="/?gratis=intervalos">Intervalos por posición</a></div>
     ${!API_URL ? `<div class="demo">
       <p><strong>Modo de prueba.</strong> Todavía no está conectado a la planilla: lo que marques queda solo en este navegador.</p>
       <p>Alumnos de ejemplo (contraseña <code>prueba123</code>):</p>
