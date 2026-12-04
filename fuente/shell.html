@@ -43,6 +43,7 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
+html,body{overflow-x:hidden}
 body{margin:0;background:var(--fondo);color:var(--tinta);color-scheme:dark;font:400 17px/1.55 var(--sans)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input,select,textarea{font:inherit;color:inherit}
@@ -404,9 +405,10 @@ h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.2;margin:0;let
   .ed-cab h3 { margin: 0; }
   .ed-caja textarea { width: 100%; min-height: 55vh; flex: 1; font: inherit; font-size: 16px; line-height: 1.5; padding: 10px; border: 1px solid var(--linea); border-radius: 10px; resize: vertical; box-sizing: border-box; background: var(--sup2); color: inherit; }
   .ed-caja .fila-botones { display: flex; gap: 8px; }
-  /* Solapas del panel: Alumnos / Llamadas */
-  .tabs-adm { display: flex; gap: 6px; margin: 0 0 18px; border-bottom: 1px solid var(--linea); }
-  .tabs-adm button { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--gris); font: 600 16px var(--sans); cursor: pointer; margin-bottom: -1px; }
+  /* Solapas del panel: Alumnos / Llamadas / Entrenamiento gratuito. Si no entran en el ancho (celu), se scrollean ellas solas en vez de ensanchar la página */
+  .tabs-adm { display: flex; gap: 6px; margin: 0 0 18px; border-bottom: 1px solid var(--linea); overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .tabs-adm::-webkit-scrollbar { display: none; }
+  .tabs-adm button { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--gris); font: 600 16px var(--sans); cursor: pointer; margin-bottom: -1px; white-space: nowrap; }
   .tabs-adm button[aria-selected="true"] { color: var(--tinta); border-bottom-color: var(--naranja); }
   .ll-adm-lista { display: grid; gap: 12px; margin-top: 12px; }
   .seguimiento .lista-cab { margin-top: 10px; }
