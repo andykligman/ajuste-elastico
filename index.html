@@ -60,8 +60,11 @@ h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.2;margin:0;let
 
 /* Barra */
 .barra{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px;background:var(--fondo);border-bottom:1px solid var(--linea)}
+.marca{flex-shrink:0}
 .marca svg{height:64px;width:auto;display:block}
-.barra-der{display:flex;gap:14px;align-items:center;font-size:15px}
+/* Cuando no entran todos los botones (celu, p. ej. en "Ver como alumno" con el chip Prueba + Reiniciar + panel), esta franja se desliza ella sola en vez de desbordar la página */
+.barra-der{display:flex;gap:14px;align-items:center;font-size:15px;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x}
+.barra-der::-webkit-scrollbar{display:none}
 .quien{font-weight:600}
 .firma{font-family:var(--display);font-weight:500;font-size:17px;letter-spacing:.02em;color:#3A4F7A;white-space:nowrap}
 .salir-pie{margin:26px 0 8px;text-align:center;font-size:14px;color:var(--gris)}
@@ -2588,7 +2591,7 @@ body.barra-ver .panel-video{top:var(--barra-h,0px)}
   .ed-caja textarea { width: 100%; min-height: 55vh; flex: 1; font: inherit; font-size: 16px; line-height: 1.5; padding: 10px; border: 1px solid var(--linea); border-radius: 10px; resize: vertical; box-sizing: border-box; background: var(--sup2); color: inherit; }
   .ed-caja .fila-botones { display: flex; gap: 8px; }
   /* Solapas del panel: Alumnos / Llamadas / Entrenamiento gratuito. Si no entran en el ancho (celu), se scrollean ellas solas en vez de ensanchar la página */
-  .tabs-adm { display: flex; gap: 6px; margin: 0 0 18px; border-bottom: 1px solid var(--linea); overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .tabs-adm { display: flex; gap: 6px; margin: 0 0 18px; border-bottom: 1px solid var(--linea); overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; touch-action: pan-x; }
   .tabs-adm::-webkit-scrollbar { display: none; }
   .tabs-adm button { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--gris); font: 600 16px var(--sans); cursor: pointer; margin-bottom: -1px; white-space: nowrap; }
   .tabs-adm button[aria-selected="true"] { color: var(--tinta); border-bottom-color: var(--naranja); }
@@ -7729,7 +7732,7 @@ window.addEventListener('resize', () => {
 /* ---------- Actualización sola (app del celu) ----------
    Al volver a la app (o a la pestaña), mira si publicamos algo nuevo. Si hay versión nueva y no está pasando nada
    (grabando, subiendo un video o guardando), recarga sola y vuelve al mismo paso. La sesión y los avances quedan en el aparato. */
-const VERSION_AULA = '22f5a5c667';
+const VERSION_AULA = '0374c2bc3f';
 let ultimoChequeo = 0;
 function sePuedeRecargar() {
   if (gr) return false;                                  // grabador abierto
