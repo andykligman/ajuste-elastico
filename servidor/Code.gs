@@ -420,12 +420,13 @@ function unirPasos(actual, cambios) {
      o sin paso, como algo para trabajar;
    - los pasos que en la clase quedaron hechos, para que el alumno los marque si quiere;
    - consejos que podrían sumarse al aula, que quedan como propuesta para Andy (nunca van solos al aula).
-   El resumen queda como borrador en el panel: lo publicás con un toque (si editaste el Doc, se publica lo editado).
+   Si se sabe de qué alumno es, se publica solo en su aula y le llega el mail (PUBLICAR_SOLO). Si no, queda como borrador en el panel
+   y lo publicás con un toque (si editaste el Doc, se publica lo editado).
    Corre cada 15 minutos, de 10 a 23:30. Instalación (una vez): Propiedades del script → ANTHROPIC_API_KEY y ejecutar `instalarRevisionClases`.
    Para probar con los últimos resúmenes sin esperar: `probarRevisionClases`.
    ===================================================================== */
 const CARPETA_RESUMENES = '1RvyO8DVeurj2Nasp4okHhR2TvfQnR7hZ';
-const PUBLICAR_SOLO = false;   // true: el resumen aparece en el aula del alumno sin pasar por el panel
+const PUBLICAR_SOLO = true;    // true: el resumen aparece en el aula del alumno sin pasar por el panel (dic 2026: Andy los audita cada tanto)
 const AVISAR_POR_MAIL = true;  // te avisa por mail cuando hay clases para revisar
 const MODELO_CLASES = 'claude-sonnet-5-5';
 const URL_PASOS = 'https://aula.ajuste-elastico.com/pasos.json';
@@ -596,10 +597,13 @@ function revisarClases(cuantas, forzar) {
       const r = relacionar(key, resumen, nombreArch, pasos, alumnos, null);
       const al = alumnos.find(a => a.codigo === r.codigo) || null;
       const c = existentes.find(x => x.doc === f.getId()) || { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), creada: hoy() };
+      const yaPublicada = c.estado === 'publicada';
       if (!c.original) c.original = resumen;
       Object.assign(c, { codigo: al ? al.codigo : '', nombre: al ? al.nombre : nombreArch.replace(/\s*-\s*\d{4}-\d{2}-\d{2}.*/, ''), fecha, doc: f.getId(), resumen,
         datos: { tareas: r.tareas, pasos: r.pasos }, estado: c.estado === 'publicada' ? 'publicada' : (PUBLICAR_SOLO && al ? 'publicada' : 'borrador') });
       guardarClase(c);
+      // publicada recién ahora: le llega el mail y el Doc pasa a su carpeta, igual que al publicar desde el panel
+      if (!yaPublicada && c.estado === 'publicada') { try { mandarResumenPorMail(c); } catch (e) { Logger.log('Mail del resumen: ' + e); } }
       const props_ = [];
       (r.consejos || []).forEach(x => props_.push({ tipo: 'consejo', paso: x.paso || '', texto: x.consejo, detalle: x.situacion || '' }));
       if (props_.length) {
@@ -609,7 +613,7 @@ function revisarClases(cuantas, forzar) {
           return PROP_COLS.map(k => fila[k] || '');
         }));
       }
-      aviso.push(c.nombre + (c.estado === 'publicada' ? ' (ya publicada)' : ''));
+      aviso.push(c.nombre + (yaPublicada ? ' (ya estaba publicada)' : c.estado === 'publicada' ? ' (publicada en su aula)' : ' (borrador: elegí de quién es)'));
       if (vistas.indexOf(f.getId()) < 0) vistas.push(f.getId());
       delete intentos[f.getId()];
     } catch (e) {
@@ -625,7 +629,7 @@ function revisarClases(cuantas, forzar) {
   props.setProperty('CLASES_VISTAS', JSON.stringify(vistas.slice(-400)));
   props.setProperty('CLASES_INTENTOS', JSON.stringify(intentos));
   if (AVISAR_POR_MAIL && (aviso.length || errores.length)) MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Aula AE: clases para revisar',
-    (aviso.length ? 'Ya están en el panel:\n\n' + aviso.map(n => '- ' + n).join('\n') + '\n\n' : '')
+    (aviso.length ? 'Resúmenes nuevos:\n\n' + aviso.map(n => '- ' + n).join('\n') + '\n\n' : '')
     + (errores.length ? 'No pude pasar al aula estos resúmenes (lo intenté 3 veces, ya no lo reintento). Cargalos a mano o avisale a Claude:\n\n' + errores.map(n => '- ' + n).join('\n') + '\n\n' : '')
     + ORIGENES[0] + '/?admin');
 }
