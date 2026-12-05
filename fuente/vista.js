@@ -1793,7 +1793,11 @@ const esCel = () => innerWidth < 1000;
 const vistos = new Set(String(leerLS('ae-vistos', '')).split(',').filter(Boolean));
 function marcarVisto(id) { if (id && !vistos.has(id)) { vistos.add(id); guardarLS('ae-vistos', [...vistos].join(',')); } }
 const panelCerrado = () => { const l = $('.layout'); return !l || l.classList.contains('pv-cerrado'); };
-function abrirPanel() { const l = $('.layout'); if (l) l.classList.remove('pv-cerrado'); }
+function abrirPanel() {
+  const l = $('.layout'); if (l) l.classList.remove('pv-cerrado');
+  // En el celu el panel queda arriba del todo (sticky): si el alumno está scrolleado más abajo, "Ver video" no se nota. Lo llevamos a la vista.
+  if (esCel()) { const pv = $('.panel-video'); if (pv) requestAnimationFrame(() => pv.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })); }
+}
 function seekReset() {
   document.querySelectorAll('[data-seek].seek-activo').forEach(b => { b.classList.remove('seek-activo'); if (b.dataset.orig != null) { b.innerHTML = b.dataset.orig; delete b.dataset.orig; } });
 }
